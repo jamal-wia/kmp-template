@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_list_title">أمثلة</string>
+    <string name="sample_detail_title">التفاصيل</string>
+    <string name="sample_detail_missing">هذا العنصر لم يعد متاحًا.</string>
+    <string name="sample_favorite_add">إضافة إلى المفضلة</string>
+    <string name="sample_favorite_remove">إزالة من المفضلة</string>
+    <string name="sample_settings">الإعدادات</string> <!-- feature:settings-feature:line -->
+</resources>

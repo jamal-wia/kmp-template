@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_retry">إعادة المحاولة</string>
+    <string name="common_ok">حسنًا</string>
+    <string name="common_cancel">إلغاء</string>
+    <string name="common_back">رجوع</string>
+    <string name="common_loading">جارٍ التحميل…</string>
+    <string name="common_empty">لا يوجد شيء هنا بعد</string>
+    <string name="password_show">إظهار</string> <!-- feature:password-field:line -->
+    <string name="password_hide">إخفاء</string> <!-- feature:password-field:line -->
+    <string name="offline_banner">أنت غير متصل بالإنترنت</string> <!-- feature:offline-banner:line -->
+    <string name="error_no_connection">لا يوجد اتصال. تحقق من الإنترنت وحاول مرة أخرى.</string>
+    <string name="error_malformed_response">تعذّرت قراءة رد الخادم. حدّث التطبيق أو حاول لاحقًا.</string>
+    <string name="error_unauthorized">انتهت الجلسة. سجّل الدخول مرة أخرى.</string>
+    <string name="error_forbidden">ليس لديك صلاحية الوصول.</string>
+    <string name="error_not_found">غير موجود.</string>
+    <string name="error_client">تعذّر إكمال الطلب.</string>
+    <string name="error_server">حدث خطأ من جهتنا. حاول لاحقًا.</string>
+</resources>

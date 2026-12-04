@@ -1,0 +1,5 @@
+# Maestro end-to-end flows: `maestro test .maestro/flows`.
+# Elements are found by their Compose test tags (TestTags), exposed as resource ids by
+# Modifier.testTagsAsResourceId() at the app root.
+flows:
+  - "flows/*"

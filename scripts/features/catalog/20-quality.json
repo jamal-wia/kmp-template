@@ -1,0 +1,303 @@
+{
+  "group": "Code quality",
+  "doc": "docs/code-quality.md",
+  "order": 20,
+  "features": [
+    {
+      "id": "detekt",
+      "kind": "base",
+      "title": "Strict static analysis",
+      "summary": "`./gradlew detekt` runs detekt and its formatting rules over the production code with a config tuned for Compose, and any single finding fails the build.",
+      "why_base": "the quality gate, `check` and every rule below are built on it."
+    },
+    {
+      "id": "custom-detekt-rules",
+      "kind": "optional",
+      "title": "Project's own detekt rules",
+      "summary": "a detekt plugin module where this project's conventions become rules that run with `./gradlew detekt`; every rule below is a separate choice.",
+      "paths": [
+        "detekt-rules/"
+      ],
+      "toggles": [
+        {
+          "file": "README.md",
+          "find": "detekt with project rules",
+          "replace": "detekt"
+        },
+        {
+          "file": "README.md",
+          "find": "`detekt.yml` is commented rule by rule; the project's own rules are described in `detekt-rules/README.md`.",
+          "replace": "`detekt.yml` is commented rule by rule."
+        },
+        {
+          "file": "build-checks/src/test/kotlin/com/example/template/buildchecks/LowLevelSync.kt",
+          "find": "// Build tooling: this module holds the guards, `detekt-rules` runs inside the build. Neither ships in an app.",
+          "replace": "// Build tooling: this module holds the guards. It does not ship in an app."
+        },
+        {
+          "file": "build-checks/src/test/kotlin/com/example/template/buildchecks/LowLevelSyncGuardTest.kt",
+          "find": "`build-checks` (this module), `detekt-rules` (runs inside the\n * build), `baselineprofile` and `tools`.",
+          "replace": "`build-checks` (this module), `baselineprofile` and `tools`."
+        },
+        {
+          "file": "build-checks/src/test/kotlin/com/example/template/buildchecks/LowLevelSyncGuardTest.kt",
+          "find": "\"core/test-utils/\", \"detekt-rules/\", \"build-checks/\"",
+          "replace": "\"core/test-utils/\", \"build-checks/\""
+        },
+        {
+          "file": "build-checks/README.md",
+          "find": "`build-checks`,\n`detekt-rules`, `baselineprofile` and `tools`",
+          "replace": "`build-checks`,\n`baselineprofile` and `tools`"
+        }
+      ]
+    },
+    {
+      "id": "rule-explicit-types",
+      "kind": "optional",
+      "title": "Explicit types rule",
+      "summary": "a declaration whose initializer does not show its type has to be annotated, so `val repo = create()` is reported while `val count = 0` is not.",
+      "requires": [
+        "custom-detekt-rules"
+      ],
+      "paths": [
+        "detekt-rules/src/main/kotlin/com/example/template/detekt/ExplicitTypeAnnotation.kt",
+        "detekt-rules/src/test/kotlin/com/example/template/detekt/ExplicitTypeAnnotationTest.kt"
+      ]
+    },
+    {
+      "id": "rule-koin-support",
+      "kind": "optional",
+      "title": "Koin rule helpers",
+      "summary": "the shared reader of Koin definitions that the Koin rules are built on; any of those rules brings it in.",
+      "requires": [
+        "custom-detekt-rules"
+      ],
+      "paths": [
+        "detekt-rules/src/main/kotlin/com/example/template/detekt/KoinDefinitions.kt"
+      ]
+    },
+    {
+      "id": "rule-koin-single-reason",
+      "kind": "optional",
+      "title": "Koin single needs a reason",
+      "summary": "`factory` is the default: a Koin `single` must carry a `// single: <REASON>` tag, and that tag may not stand above a `factory`.",
+      "requires": [
+        "custom-detekt-rules",
+        "rule-koin-support"
+      ],
+      "paths": [
+        "detekt-rules/src/main/kotlin/com/example/template/detekt/KoinSingleRequiresReason.kt",
+        "detekt-rules/src/test/kotlin/com/example/template/detekt/KoinSingleRequiresReasonTest.kt",
+        "detekt-rules/src/main/kotlin/com/example/template/detekt/KoinSingleTagOnFactory.kt",
+        "detekt-rules/src/test/kotlin/com/example/template/detekt/KoinSingleTagOnFactoryTest.kt",
+        "detekt-rules/src/main/kotlin/com/example/template/detekt/KoinCommentBlock.kt"
+      ],
+      "toggles": [
+        {
+          "file": "build-checks/src/test/kotlin/com/example/template/buildchecks/LowLevelSyncGuardTest.kt",
+          "find": " * proof right above it, in the same form as the project's Koin rule (`KoinSingleRequiresReason`):",
+          "replace": " * proof right above it:"
+        },
+        {
+          "file": "build-checks/README.md",
+          "find": "a KDoc counts too), in the same form as the\nproject's Koin rule (`KoinSingleRequiresReason`):",
+          "replace": "a KDoc counts too):"
+        }
+      ]
+    },
+    {
+      "id": "rule-koin-bind-over-type-argument",
+      "kind": "optional",
+      "title": "Koin bind, not type argument",
+      "summary": "`single { Impl() } bind Api::class` is written instead of `single<Api> { Impl() }`, so what a definition registers is visible.",
+      "requires": [
+        "custom-detekt-rules",
+        "rule-koin-support"
+      ],
+      "paths": [
+        "detekt-rules/src/main/kotlin/com/example/template/detekt/KoinBindInsteadOfTypeArgument.kt",
+        "detekt-rules/src/test/kotlin/com/example/template/detekt/KoinBindInsteadOfTypeArgumentTest.kt"
+      ]
+    },
+    {
+      "id": "rule-koin-no-inline-get",
+      "kind": "optional",
+      "title": "Koin dependencies in typed locals",
+      "summary": "a Koin definition declares each dependency once as a typed local at its top instead of calling `get()` inline.",
+      "requires": [
+        "custom-detekt-rules",
+        "rule-koin-support"
+      ],
+      "paths": [
+        "detekt-rules/src/main/kotlin/com/example/template/detekt/KoinInlineGetArgument.kt",
+        "detekt-rules/src/test/kotlin/com/example/template/detekt/KoinInlineGetArgumentTest.kt"
+      ]
+    },
+    {
+      "id": "rule-koin-no-function-arguments",
+      "kind": "optional",
+      "title": "No lambdas into Koin constructors",
+      "summary": "a class built in a Koin definition takes the objects it calls, not lambdas, so every port is a named interface with an adapter.",
+      "requires": [
+        "custom-detekt-rules",
+        "rule-koin-support"
+      ],
+      "paths": [
+        "detekt-rules/src/main/kotlin/com/example/template/detekt/KoinFunctionArgumentToConstructor.kt",
+        "detekt-rules/src/test/kotlin/com/example/template/detekt/KoinFunctionArgumentToConstructorTest.kt"
+      ]
+    },
+    {
+      "id": "rule-property-before-declaration",
+      "kind": "optional",
+      "title": "Property used before declaration",
+      "summary": "a property read or written from an `init` block before its own declaration has run is reported, instead of silently seeing null or zero.",
+      "requires": [
+        "custom-detekt-rules"
+      ],
+      "paths": [
+        "detekt-rules/src/main/kotlin/com/example/template/detekt/PropertyUsedBeforeDeclaration.kt",
+        "detekt-rules/src/test/kotlin/com/example/template/detekt/PropertyUsedBeforeDeclarationTest.kt"
+      ]
+    },
+    {
+      "id": "native-test-names",
+      "kind": "optional",
+      "title": "Kotlin/Native-safe test names",
+      "summary": "`detektTestNames` fails a backtick test name with a character Kotlin/Native rejects, which otherwise shows only in the iOS test compile, and every module's `check` and `allTests` run it.",
+      "requires": [
+        "custom-detekt-rules"
+      ],
+      "paths": [
+        "detekt-rules/src/main/kotlin/com/example/template/detekt/NativeIllegalTestName.kt",
+        "detekt-rules/src/test/kotlin/com/example/template/detekt/NativeIllegalTestNameTest.kt",
+        "detekt-tests.yml"
+      ],
+      "toggles": [
+        {
+          "file": "README.md",
+          "find": "# detekt + detektTestNames",
+          "replace": "# detekt"
+        },
+        {
+          "file": "detekt-rules/README.md",
+          "find": "`detekt.yml` / `detekt-tests.yml`",
+          "replace": "`detekt.yml`"
+        },
+        {
+          "file": "core/test-utils/README_FLAKY_TESTS.md",
+          "find": "  compile shows it. Run `./gradlew detektTestNames` **before the commit** of any change that adds a `commonTest` test.",
+          "replace": "  compile shows it."
+        },
+        {
+          "file": "core/test-utils/README_FLAKY_TESTS.md",
+          "find": "8. For `commonTest`: `./gradlew detektTestNames` before the commit. (F-W12)\n9. Does",
+          "replace": "8. Does"
+        },
+        {
+          "file": "core/test-utils/README_FLAKY_TESTS.md",
+          "find": "| Forbidden characters in `commonTest` names | `detektTestNames` (part of `check`) |\n",
+          "replace": ""
+        }
+      ]
+    },
+    {
+      "id": "detekt-diff",
+      "kind": "optional",
+      "title": "Detekt on changed files",
+      "summary": "`./gradlew detektDiff -PdetektFiles=…` runs detekt on just the files about to be committed, with the same configuration as the full run.",
+      "toggles": [
+        {
+          "file": "detekt-rules/build.gradle.kts",
+          "find": "when the :detekt / :detektDiff tasks run",
+          "replace": "when the :detekt task runs"
+        }
+      ]
+    },
+    {
+      "id": "build-checks",
+      "kind": "optional",
+      "title": "Repo-wide source guards",
+      "summary": "a plain JVM module whose tests read the sources of every module as text and fail the build when a convention is broken; it runs inside the ordinary test gate, so it cannot be skipped.",
+      "paths": [
+        "build-checks/"
+      ]
+    },
+    {
+      "id": "guard-flaky-tests",
+      "kind": "optional",
+      "title": "Flaky test patterns guard",
+      "summary": "`Thread.sleep`, real dispatchers and unowned coroutine scopes in tests fail the build unless a written reason stands on the line.",
+      "requires": [
+        "build-checks"
+      ],
+      "paths": [
+        "build-checks/src/test/kotlin/com/example/template/buildchecks/FlakyPattern.kt",
+        "build-checks/src/test/kotlin/com/example/template/buildchecks/FlakyPatternGuardTest.kt"
+      ]
+    },
+    {
+      "id": "guard-main-dispatcher",
+      "kind": "optional",
+      "title": "Main dispatcher guard",
+      "summary": "tests may call `Dispatchers.setMain` and `resetMain` only through `MainDispatcherGuard`, so a reset cannot be forgotten.",
+      "requires": [
+        "build-checks"
+      ],
+      "paths": [
+        "build-checks/src/test/kotlin/com/example/template/buildchecks/MainDispatcherSourceGuardTest.kt"
+      ]
+    },
+    {
+      "id": "guard-low-level-sync",
+      "kind": "optional",
+      "title": "Low-level sync guard",
+      "summary": "`@Volatile`, atomics, locks and `synchronized` in production code fail the build unless a `// sync:` proof stands directly above them.",
+      "requires": [
+        "build-checks"
+      ],
+      "paths": [
+        "build-checks/src/test/kotlin/com/example/template/buildchecks/LowLevelSync.kt",
+        "build-checks/src/test/kotlin/com/example/template/buildchecks/LowLevelSyncGuardTest.kt",
+        "build-checks/src/test/kotlin/com/example/template/buildchecks/LowLevelSyncScannerTest.kt"
+      ]
+    },
+    {
+      "id": "guard-robolectric-leak",
+      "kind": "optional",
+      "title": "Robolectric leak-rule guard",
+      "summary": "every Robolectric test class has to carry the coroutine leak rule, itself or through a base class, so a leaked coroutine fails its own test.",
+      "requires": [
+        "build-checks"
+      ],
+      "paths": [
+        "build-checks/src/test/kotlin/com/example/template/buildchecks/RobolectricLeakGuardWiringTest.kt"
+      ],
+      "toggles": [
+        {
+          "file": "core/test-utils/README.md",
+          "find": ", and `RobolectricLeakGuardWiringTest` in `:build-checks` fails the\n  build for a class that does not.",
+          "replace": "."
+        }
+      ]
+    },
+    {
+      "id": "power-assert",
+      "kind": "optional",
+      "title": "Readable assertion failures",
+      "summary": "a failing bare `assertTrue` or `assertFalse` in a test prints the value of every sub-expression instead of just `Assertion failed`.",
+      "toggles": [
+        {
+          "file": "build-logic/src/main/kotlin/convention/KmpLibraryConventionPlugin.kt",
+          "find": "compile/min SDK from the catalog, and Power-Assert messages in\n * tests.",
+          "replace": "compile/min SDK from the catalog."
+        },
+        {
+          "file": "build-logic/README.md",
+          "find": "JVM 11, Power-Assert in tests, a check",
+          "replace": "JVM 11, a check"
+        }
+      ]
+    }
+  ]
+}

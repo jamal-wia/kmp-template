@@ -1,0 +1,173 @@
+[versions]
+agp = "9.4.1"
+android-compileSdk = "37"
+android-minSdk = "24"
+android-targetSdk = "37"
+
+# App identity — the single source of truth for both platforms. Change it here only.
+#   app-id           the store id; debug and beta builds append .debug / .beta on both platforms
+#   app-productName  the technical name, never shown to a user: the Gradle project name, the iOS product and
+#                    module name, the start of every APK, AAB and archive file name (letters, digits, `_`)
+#   app-versionCode / app-versionName  the version
+# Android reads these directly. iOS reads iosApp/Configuration/Identity.xcconfig, which
+# :app:generateIosIdentityXcconfig writes from them before every Xcode build (a scheme pre-action).
+app-id = "com.example.template"
+app-productName = "KMPTemplate"
+app-versionCode = "1"
+app-versionName = "1.0.0"
+
+kotlin = "2.4.20"
+ksp = "2.3.12"
+kotlinxSerialization = "1.11.0"
+kotlinxDatetime = "0.8.0"
+kotlinxCoroutines = "1.11.0"
+
+composeMultiplatform = "1.12.0"
+material3 = "1.12.0-alpha03"
+
+androidx-activity = "1.13.0"
+androidx-core = "1.19.0"
+androidx-lifecycle = "2.11.0"
+androidx-splashscreen = "1.2.0" # feature:splash-screen:line
+androidx-work = "2.11.2"
+
+koin = "4.2.2"
+ktor = "3.5.2"
+coil = "3.6.2"
+decompose = "3.5.0"
+essenty = "2.6.0"
+decomposeNavigator = "1.0.1"
+room = "2.8.5"
+sqlite = "2.7.1"
+
+# KMPToolkit — every artifact on one version; see the comment above the kmptoolkit-* libraries.
+kmptoolkit = "2.2.1"
+
+firebase-bom = "34.19.0"
+google-services = "4.5.0"
+firebase-crashlytics-gradle = "3.0.8"
+
+junit = "4.13.2"
+androidx-testExt = "1.3.0"
+androidx-test-runner = "1.7.0" # feature:baseline-profile:line
+robolectric = "4.17"
+benchmark = "1.5.0" # feature:baseline-profile:line
+uiautomator = "2.4.0" # feature:baseline-profile:line
+
+detekt = "1.23.8"
+
+[libraries]
+# Gradle plugins, as libraries — build-logic compiles against them (compileOnly).
+android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
+kotlin-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+compose-gradlePlugin = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "composeMultiplatform" }
+composeCompiler-gradlePlugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
+powerAssert-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-power-assert", version.ref = "kotlin" } # feature:power-assert:line
+
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+kotlin-testJunit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
+kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "kotlinxCoroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
+
+compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }
+compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composeMultiplatform" }
+compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMultiplatform" }
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "material3" }
+compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
+compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "composeMultiplatform" }
+compose-uiTooling = { module = "org.jetbrains.compose.ui:ui-tooling", version.ref = "composeMultiplatform" }
+compose-uiTest = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "composeMultiplatform" }
+compose-uiTestJunit4 = { module = "org.jetbrains.compose.ui:ui-test-junit4", version.ref = "composeMultiplatform" }
+androidx-lifecycle-runtimeCompose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
+
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
+androidx-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "androidx-splashscreen" } # feature:splash-screen:line
+androidx-work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "androidx-work" }
+
+koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
+koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
+koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin" }
+koin-test = { module = "io.insert-koin:koin-test", version.ref = "koin" }
+
+ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
+ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
+ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
+ktor-client-logging = { module = "io.ktor:ktor-client-logging", version.ref = "ktor" }
+ktor-client-auth = { module = "io.ktor:ktor-client-auth", version.ref = "ktor" }
+ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
+ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
+
+coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
+coil-network-ktor3 = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" } # feature:image-loading:line
+
+decompose = { module = "com.arkivanov.decompose:decompose", version.ref = "decompose" }
+decompose-compose = { module = "com.arkivanov.decompose:extensions-compose", version.ref = "decompose" }
+essenty-lifecycle = { module = "com.arkivanov.essenty:lifecycle", version.ref = "essenty" }
+essenty-lifecycle-coroutines = { module = "com.arkivanov.essenty:lifecycle-coroutines", version.ref = "essenty" }
+essenty-state-keeper = { module = "com.arkivanov.essenty:state-keeper", version.ref = "essenty" }
+decomposeNavigator-core = { module = "io.github.jamal-wia:decomposenavigator-core", version.ref = "decomposeNavigator" }
+decomposeNavigator-testing = { module = "io.github.jamal-wia:decomposenavigator-testing", version.ref = "decomposeNavigator" }
+
+room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
+
+firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
+firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
+firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
+firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
+
+# KMPToolkit. Direct coordinates on one shared version.ref rather than kmptoolkit-bom: the shared ref
+# already keeps the artifacts together, and a BOM would have to be applied per target source set
+# (KT-58759) before iOS resolves through it.
+kmptoolkit-activity = { module = "io.github.jamal-wia:kmptoolkit-activity", version.ref = "kmptoolkit" }
+kmptoolkit-haptics = { module = "io.github.jamal-wia:kmptoolkit-haptics", version.ref = "kmptoolkit" }
+kmptoolkit-language = { module = "io.github.jamal-wia:kmptoolkit-language", version.ref = "kmptoolkit" }
+kmptoolkit-language-compose = { module = "io.github.jamal-wia:kmptoolkit-language-compose", version.ref = "kmptoolkit" }
+kmptoolkit-logging = { module = "io.github.jamal-wia:kmptoolkit-logging", version.ref = "kmptoolkit" }
+kmptoolkit-notification = { module = "io.github.jamal-wia:kmptoolkit-notification", version.ref = "kmptoolkit" }
+kmptoolkit-permission = { module = "io.github.jamal-wia:kmptoolkit-permission", version.ref = "kmptoolkit" }
+kmptoolkit-storage = { module = "io.github.jamal-wia:kmptoolkit-storage", version.ref = "kmptoolkit" }
+kmptoolkit-storage-testing = { module = "io.github.jamal-wia:kmptoolkit-storage-testing", version.ref = "kmptoolkit" }
+kmptoolkit-systembars = { module = "io.github.jamal-wia:kmptoolkit-systembars", version.ref = "kmptoolkit" }
+kmptoolkit-uploader = { module = "io.github.jamal-wia:kmptoolkit-uploader", version.ref = "kmptoolkit" }
+kmptoolkit-uploader-testing = { module = "io.github.jamal-wia:kmptoolkit-uploader-testing", version.ref = "kmptoolkit" }
+
+junit = { module = "junit:junit", version.ref = "junit" }
+androidx-testExt-junit = { module = "androidx.test.ext:junit", version.ref = "androidx-testExt" }
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidx-test-runner" } # feature:baseline-profile:line
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "benchmark" } # feature:baseline-profile:line
+androidx-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" } # feature:baseline-profile:line
+
+detekt-formatting = { module = "io.gitlab.arturbosch.detekt:detekt-formatting", version.ref = "detekt" }
+# feature:custom-detekt-rules:begin
+detekt-api = { module = "io.gitlab.arturbosch.detekt:detekt-api", version.ref = "detekt" }
+detekt-test = { module = "io.gitlab.arturbosch.detekt:detekt-test", version.ref = "detekt" }
+# feature:custom-detekt-rules:end
+
+[plugins]
+androidApplication = { id = "com.android.application", version.ref = "agp" }
+androidLibrary = { id = "com.android.library", version.ref = "agp" }
+androidTest = { id = "com.android.test", version.ref = "agp" } # feature:baseline-profile:line
+kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" } # feature:baseline-profile:line
+kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+# feature:power-assert:begin
+# Rewrites the failure message of a bare assertTrue/assertEquals to show every sub-expression's value.
+# Ships inside the Kotlin distribution; applied to test compilations only.
+kotlinPowerAssert = { id = "org.jetbrains.kotlin.plugin.power-assert", version.ref = "kotlin" }
+# feature:power-assert:end
+composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
+composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+baselineprofile = { id = "androidx.baselineprofile", version.ref = "benchmark" } # feature:baseline-profile:line
+googleServices = { id = "com.google.gms.google-services", version.ref = "google-services" }
+firebaseCrashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebase-crashlytics-gradle" }
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }

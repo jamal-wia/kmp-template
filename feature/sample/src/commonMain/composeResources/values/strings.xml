@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_list_title">Samples</string>
+    <string name="sample_detail_title">Details</string>
+    <string name="sample_detail_missing">This item is no longer available.</string>
+    <string name="sample_favorite_add">Add to favorites</string>
+    <string name="sample_favorite_remove">Remove from favorites</string>
+    <string name="sample_settings">Settings</string> <!-- feature:settings-feature:line -->
+</resources>

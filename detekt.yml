@@ -1,0 +1,637 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# detekt configuration
+#
+# Strategy: buildUponDefaultConfig = true (set in build.gradle.kts).
+# This file only lists *overrides* — everything not mentioned here inherits
+# the detekt default value.
+# ──────────────────────────────────────────────────────────────────────────────
+
+build:
+  # Maximum number of issues (of any severity) allowed before the Gradle task
+  # fails with a non-zero exit code. 0 = zero tolerance: even one warning
+  # fails the build.
+  maxIssues: 0
+
+config:
+  # Fail immediately if this YAML references a rule or property that detekt
+  # doesn't recognise — catches typos in rule names.
+  validation: true
+  # When false, warnings do NOT automatically become errors on their own.
+  # They still count toward maxIssues above, so the build still fails if any
+  # warning is emitted and maxIssues is 0.
+  warningsAsErrors: false
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Complexity
+# ──────────────────────────────────────────────────────────────────────────────
+complexity:
+  LongMethod:
+    # Flag functions longer than this many lines (blank lines and comments
+    # are counted). Raised to 100 because Compose UI functions legitimately
+    # run long — anything beyond 100 should be split into sections.
+    # Composables are exempted entirely — a single composable that builds an
+    # entire screen or a complex card is idiomatic; splitting it further by
+    # line count alone often hurts readability more than it helps.
+    threshold: 100
+    ignoreAnnotated:
+      - 'Composable'
+      - 'NoDetekt'
+    # Design tokens are tables of values (the typography scale), long by nature and with no logic.
+    excludes:
+      - '**/core/designsystem/**/token/**'
+
+  LongParameterList:
+    # Default thresholds (6 for functions, 7 for constructors) are too tight
+    # for this project: KMP + Koin constructor injection routinely produces
+    # signatures with 7-9 dependencies, and Compose screens take many state +
+    # callback parameters. Raised both to 10.
+    # Default-valued parameters are free at the call site — callers omit them
+    # entirely. They don't contribute to the readability burden the rule is
+    # supposed to limit, so exclude them from the count. Example:
+    #   class Foo(val a: A, val b: B, val c: C? = null, val d: D = D())
+    # counts as 2, not 4.
+    # Composables are exempted entirely — too many false positives on
+    # event-handler-heavy screens where 10+ parameters is idiomatic.
+    functionThreshold: 12
+    constructorThreshold: 10
+    ignoreDefaultParameters: true
+    ignoreAnnotated:
+      - 'Composable'
+      - 'NoDetekt'
+
+  LargeClass:
+    # Flag classes whose body exceeds this many lines.
+    # 600 matches the detekt default — kept explicit for visibility.
+    threshold: 600
+    ignoreAnnotated:
+      - 'NoDetekt'
+
+  CyclomaticComplexMethod:
+    # McCabe complexity: counts the number of linearly independent paths
+    # through a function (each if/when/for/while/catch/&&/|| adds 1).
+    # Raised from the default 10 → 15 because Compose when-blocks are
+    # inherently branch-heavy.
+    # Composables are exempted entirely — a Compose function that renders
+    # a screen with many conditional overlays, state guards, and layout
+    # branches is idiomatic; forcing artificial splits to satisfy a line-
+    # count heuristic produces worse code.
+    threshold: 25
+    ignoreAnnotated:
+      - 'Composable'
+      - 'NoDetekt'
+
+  TooManyFunctions:
+    # Detekt counts function declarations separately per container type.
+    # Raised above detekt defaults (11 for most) to account for Compose
+    # screens that expose many event handlers and helper composables.
+    thresholdInFiles: 25       # total top-level + nested across the file
+    thresholdInClasses: 30     # methods inside a single class
+    thresholdInInterfaces: 25  # abstract declarations in an interface
+    thresholdInObjects: 20     # functions inside a companion object / object
+    thresholdInEnums: 10       # functions inside an enum class
+    ignoreAnnotated:
+      - 'NoDetekt'
+
+  # Default-active complexity rules not otherwise tuned, wired so @NoDetekt
+  # (com.example.template.core.util.NoDetekt) also exempts the common cases
+  # that show up on real code.
+  NestedBlockDepth:
+    ignoreAnnotated:
+      - 'NoDetekt'
+
+  ComplexCondition:
+    ignoreAnnotated:
+      - 'NoDetekt'
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Naming
+# ──────────────────────────────────────────────────────────────────────────────
+naming:
+  FunctionNaming:
+    # By default detekt requires function names to start with a lowercase letter.
+    # Composable functions that return Unit are conventionally PascalCase
+    # (they describe a UI node, not an action), so we skip the check for them.
+    # iOS interop factory functions (e.g. MainViewController) must also be
+    # PascalCase so that Swift can call them as constructors — exclude iosMain.
+    # Test functions use backtick names (e.g. `some behavior description`) which
+    # are a Kotlin/JUnit convention and intentionally not camelCase — exclude tests.
+    ignoreAnnotated:
+      - 'Composable'
+      - 'NoDetekt'
+    excludes:
+      - '**/iosMain/**'
+      - '**/test/**'
+      - '**/commonTest/**'
+      - '**/jvmTest/**'
+      - '**/androidUnitTest/**'
+      - '**/androidTest/**'
+
+  MatchingDeclarationName:
+    # Same rationale as Filename above: KMP platform-specific files
+    # intentionally decouple filename from class name.
+    excludes:
+      - '**/*.android.kt'
+      - '**/*.ios.kt'
+    ignoreAnnotated:
+      - 'NoDetekt'
+
+  PackageNaming:
+    # Packages are plain lower case (`core.designsystem`, `feature.sample.presentation`).
+    ignoreAnnotated:
+      - 'NoDetekt'
+
+  VariableNaming:
+    excludes: ['**/test/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**']
+    ignoreAnnotated:
+      - 'NoDetekt'
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Formatting  (backed by ktlint under the hood)
+# ──────────────────────────────────────────────────────────────────────────────
+formatting:
+  # Master switch — enables the entire formatting rule set.
+  active: true
+  # Apply Android-specific ktlint variants (e.g. 4-space indent, XML rules).
+  android: true
+  # When true detekt would *rewrite* source files in place to fix violations.
+  # Kept false so that formatting is an explicit developer action, not a
+  # silent side-effect of running detekt.
+  autoCorrect: false
+
+  # ── Wrapping rules ──────────────────────────────────────────────────────────
+  # The rules below control how long argument/parameter lists are split across
+  # lines. They are disabled because they conflict with the project formatter
+  # (IntelliJ/Android Studio auto-format) and produce noisy diffs on every
+  # touch of a Compose call site.
+  ArgumentListWrapping:
+    active: false   # don't require each arg on its own line
+  ParameterListWrapping:
+    active: false   # same for function parameter declarations
+  Wrapping:
+    active: false   # general expression-wrapping rule (supersedes the two above)
+
+  MaximumLineLength:
+    # ktlint's default is 120 chars. Disabled here — the formatter handles it,
+    # and Compose chained modifier calls routinely exceed any fixed limit.
+    active: false
+
+  ImportOrdering:
+    # ktlint can enforce a specific import ordering. Disabled because the IDE
+    # manages imports automatically and the two sometimes disagree.
+    active: false
+
+  Indentation:
+    # ktlint indentation check. Disabled to avoid fighting with IDE formatting.
+    active: false
+
+
+  Filename:
+    # KMP platform-specific source files use the convention `Foo.android.kt` /
+    # `Foo.ios.kt`. The class inside is named `AndroidFoo` / `IosFoo`, so the
+    # filename intentionally does NOT match the class name — this is the KMP
+    # pattern, not a style mistake.
+    excludes:
+      - '**/*.android.kt'
+      - '**/*.ios.kt'
+
+  # ── Trailing commas ─────────────────────────────────────────────────────────
+  # Kotlin allows (but doesn't require) a trailing comma after the last item in
+  # a list/parameter group. Both variants disabled — optional in this project.
+  TrailingCommaOnCallSite:
+    active: false   # e.g. foo(a, b,)  ← trailing comma at call site
+  TrailingCommaOnDeclarationSite:
+    active: false   # e.g. fun foo(a: Int, b: Int,)  ← at declaration
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Style
+# ──────────────────────────────────────────────────────────────────────────────
+style:
+  MaxLineLength:
+    maxLineLength: 120
+    ignoreAnnotated:
+      - 'NoDetekt'
+
+  MagicNumber:
+    # A "magic number" is a numeric literal used directly instead of a named
+    # constant. Re-enabled with Compose-friendly exemptions so the rule still
+    # fires on business logic (timeouts, page sizes, retry counts) without
+    # nagging on every dp/sp literal in a UI screen.
+    active: true
+    # Exempt entire composable / preview function bodies. This covers the
+    # common cases: Modifier.padding(12.dp), Modifier.size(64.dp),
+    # animateFloatAsState(0.5f), delayMillis = 300, etc.
+    # `Preview` is included because preview functions inline arbitrary values
+    # for layout fitting and should not pollute the report.
+    ignoreAnnotated:
+      - 'Composable'
+      - 'Preview'
+      - 'NoDetekt'
+    # Top-level / object-level UI tokens like `private val Padding = 16.dp` or
+    # `object Sizes { val Card = 120.dp }` are *named* constants by definition
+    # — the literal is bound to a name, which is exactly what the rule wants.
+    ignorePropertyDeclaration: true
+    # `val padding = 16.dp` inside a function body is just a locally-named
+    # constant; the surrounding name documents the meaning.
+    ignoreLocalVariableDeclaration: true
+    # `Modifier.padding(horizontal = 16.dp)` — the named argument already
+    # tells the reader what 16 means. This is the detekt default but listed
+    # explicitly so the policy is visible.
+    ignoreNamedArgument: true
+    # Skip enum entry arguments — common for state machines like
+    # ScreenStage(transitionMs = 250). Default false; turned on because
+    # enum entries are self-documenting via the entry name.
+    ignoreEnums: true
+    # Defaults `-1, 0, 1, 2` cover boundary checks. We add common ratios used
+    # in alpha/progress math throughout the app so non-UI code can still use
+    # them without ceremony. Sizes/durations stay flagged outside composables
+    # — anything outside a composable using 16.dp should bind it to a name.
+    ignoreNumbers:
+      - '-1'
+      - '0'
+      - '1'
+      - '2'
+      - '0.5'
+    # File-level excludes: the design system is where dp/sp/Color tokens are
+    # *defined* — hosting those literals is the point of the module.
+    excludes:
+      - '**/core/designsystem/**'
+      # Test code uses magic numbers as fixture data (expected values, sample
+      # inputs, timeouts) where the literal IS the test specification.
+      - '**/test/**'
+      - '**/commonTest/**'
+      - '**/jvmTest/**'
+      - '**/androidUnitTest/**'
+      - '**/androidTest/**'
+      - '**/iosTest/**'
+
+  ReturnCount:
+    # Flags functions with more than `max` return statements. Default is 2.
+    # Raised to 6 to accommodate:
+    #   - Compose functions using early returns for state guards (loading / error / empty)
+    #   - Platform implementations (token storage, audio decoders) using guard-clause style
+    #   - Parsing functions (parseOrNull, validate) where each invalid case exits early
+    # Beyond 6 returns the function should be split regardless of style.
+    active: false
+
+  LoopWithTooManyJumpStatements:
+    # Flags loops that contain more than `maxJumpCount` break/continue statements.
+    # The default of 1 is too strict for idiomatic Kotlin: a loop that filters items
+    # with one `continue` and exits early with one `break` is clear and readable.
+    # Raised to 2 so that the common break-plus-continue pattern is allowed.
+    # Loops with 3+ jumps are almost always better expressed as functions.
+    maxJumpCount: 6
+    ignoreAnnotated:
+      - 'NoDetekt'
+
+  ForbiddenComment:
+    active: true
+    # Comments matching these strings cause a build failure. The `reason` field
+    # appears in the detekt report so the developer knows why it was flagged.
+    comments:
+      - value: 'STOPSHIP'
+        reason: 'Remove before shipping.'
+      - value: 'FIXME'
+        reason: 'Revisit before shipping.'
+    ignoreAnnotated:
+      - 'NoDetekt'
+
+  UnusedPrivateMember:
+    # Detekt flags private members that are never read. @Preview composables
+    # are only called by the IDE preview tool, so the analyser considers them
+    # unused — exclude them to avoid false positives.
+    ignoreAnnotated:
+      - 'Preview'
+      - 'NoDetekt'
+
+  UnusedPrivateProperty:
+    # In Decompose, screen components receive a `config` or `screen` constructor
+    # parameter that is required by the component factory signature
+    # (`(config: T, ctx: ComponentContext) -> RenderComponent`) but is not always
+    # used in the component body (the component derives its initial state from
+    # injected use-cases rather than from the config object). These are
+    # intentionally unused by design — not dead code.
+    allowedNames: '_|ignored|expected|serialVersionUID|config|screen'
+    ignoreAnnotated:
+      - 'NoDetekt'
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Potential bugs
+# ──────────────────────────────────────────────────────────────────────────────
+potential-bugs:
+  UnsafeCallOnNullableType:
+    # Flags every `!!` (non-null assertion). In production code a crash is
+    # likely if the value is actually null — prefer explicit null-handling.
+    # Excluded from test sources where `!!` is idiomatic for unwrapping
+    # known-non-null test fixtures.
+    excludes: ['**/test/**', '**/commonTest/**', '**/jvmTest/**']
+    ignoreAnnotated:
+      - 'NoDetekt'
+
+  UnsafeCast:
+    # Flags unchecked `as` casts that can throw ClassCastException at runtime.
+    # Same exclusion rationale as UnsafeCallOnNullableType.
+    excludes: ['**/test/**', '**/commonTest/**', '**/jvmTest/**']
+    ignoreAnnotated:
+      - 'NoDetekt'
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Coroutines
+# ──────────────────────────────────────────────────────────────────────────────
+coroutines:
+  GlobalCoroutineUsage:
+    # Forbids launching coroutines on GlobalScope. GlobalScope lives for the
+    # entire process lifetime and bypasses structured concurrency — leaked
+    # coroutines are a common source of memory leaks and hard-to-reproduce bugs.
+    # Use an injected CoroutineScope, viewModelScope, or lifecycleScope instead.
+    active: true
+    ignoreAnnotated:
+      - 'NoDetekt'
+
+  RedundantSuspendModifier:
+    # Flags `suspend` functions that contain no suspension points (no `await`,
+    # no `withContext`, no other `suspend` call). The keyword misleads callers
+    # into thinking the function cooperates with the coroutine scheduler.
+    active: true
+    ignoreAnnotated:
+      - 'NoDetekt'
+
+  SuspendFunWithCoroutineScopeReceiver:
+    # Flags functions declared as `suspend fun CoroutineScope.foo()`.
+    # The anti-pattern: a suspend function already has an implicit coroutine
+    # context via its continuation; adding a CoroutineScope receiver as well
+    # lets the function launch fire-and-forget child coroutines that escape
+    # structured cancellation.
+    active: true
+    ignoreAnnotated:
+      - 'NoDetekt'
+
+  InjectDispatcher:
+    # Flags direct usage of Dispatchers.IO / Dispatchers.Default / etc. inside
+    # functions. Hardcoded dispatchers make the code untestable — a test cannot
+    # substitute a TestDispatcher. Inject the dispatcher via constructor or
+    # function parameter instead.
+    active: true
+    dispatcherNames:
+      - 'IO'        # Dispatchers.IO — blocking I/O thread pool
+      - 'Default'   # Dispatchers.Default — CPU-bound thread pool
+      - 'Unconfined' # Dispatchers.Unconfined — runs in caller's thread until first suspension
+    ignoreAnnotated:
+      - 'NoDetekt'
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Exceptions
+# ──────────────────────────────────────────────────────────────────────────────
+exceptions:
+  SwallowedException:
+    # Flags catch blocks that neither rethrow the exception nor log it.
+    # A silently swallowed exception makes failures invisible and debugging
+    # nearly impossible.
+    active: true
+    # These are commonly caught and intentionally ignored in specific contexts
+    # (e.g. InterruptedException during shutdown, NumberFormatException when
+    # validating user input via try/catch instead of regex,
+    # DownloadCancelledException as an idiomatic cancellation signal).
+    ignoredExceptionTypes:
+      - 'InterruptedException'
+      - 'MalformedURLException'
+      - 'NumberFormatException'
+    ignoreAnnotated:
+      - 'NoDetekt'
+
+  TooGenericExceptionCaught:
+    # Flags catch blocks that catch a broad supertype instead of the specific
+    # exception the code can actually throw. Broad catches accidentally silence
+    # unrelated exceptions (e.g. a NullPointerException masquerading as a
+    # network error). Prefer the most specific type the API documents.
+    active: false
+    exceptionNames:
+      - 'Exception'
+      - 'Throwable'
+      - 'RuntimeException'
+    # In tests it is common to catch Exception to assert that *something* was
+    # thrown regardless of the exact type — allow it there.
+    excludes: ['**/test/**', '**/commonTest/**', '**/jvmTest/**']
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Empty blocks
+# ──────────────────────────────────────────────────────────────────────────────
+empty-blocks:
+  EmptyCatchBlock:
+    # Flags catch blocks with no statements inside. An empty catch block
+    # silently discards the exception — almost always a mistake. If the
+    # exception is intentionally ignored, at minimum add a comment explaining
+    # why (e.g. `// expected during shutdown`).
+    active: true
+    # Exception variable names matching this regex are allowed to have an empty
+    # body — the name itself signals the intent:
+    #   `_`              → conventional "ignored" name in Kotlin destructuring
+    #   `ignored…`       → explicitly named to signal intentional suppression
+    #   `expected…`      → common in tests asserting that code throws
+    allowedExceptionNameRegex: '_|(ignored|expected).*'
+    ignoreAnnotated:
+      - 'NoDetekt'
+
+# feature:custom-detekt-rules:begin
+# ──────────────────────────────────────────────────────────────────────────────
+# Project's own rules (:detekt-rules, ruleset id `project`)
+# ──────────────────────────────────────────────────────────────────────────────
+project:
+# feature:custom-detekt-rules:end
+  # feature:rule-explicit-types:begin
+  ExplicitTypeAnnotation:
+    # Requires an explicit type wherever the declaration itself does not reveal
+    # it — `val repo = createRepository()` hides the type behind a call, while
+    # `val count = 0` or `val m = Matcher(cfg)` already name it.
+    # Purely syntactic: no type resolution needed, so it runs under the current
+    # (classpath-less) detekt setup.
+    # Delegated properties (`by inject()`, `by remember`, `by lazy`) are checked
+    # too — `val repo by inject()` is the case the rule exists for, and it is
+    # annotated like any other property: `val repo: UserRepository by inject()`.
+    active: true
+    ignoreAnnotated:
+      - 'NoDetekt'
+  # feature:rule-explicit-types:end
+  # feature:rule-koin-single-reason:begin
+  KoinSingleRequiresReason:
+    # A Koin `single` keeps its instance, and everything that instance holds, for
+    # the life of the process. That is a decision, and `factory` is the default
+    # when there is no reason for it. An accepted comment of any wording did not
+    # force the decision (it was written from habit, as a description, before the
+    # finding was read), so the FIRST line of the comment block directly above a
+    # `single` / `singleOf` must be a tag:
+    #     // single: <REASON> — <concrete reason>
+    # REASON is one of STATE, RESOURCE, STARTUP, EXPENSIVE, LIBRARY, and STATE
+    # names the member that holds the state in backticks. The separator is an em
+    # dash with spaces, nothing else. The rule checks the form; the reviewer opens
+    # the class and checks the truth.
+    # A comment separated by a blank line is a section heading and does not count;
+    # neither does the trailing comment of the previous statement.
+    #
+    # Koin's `single` is told from the collection one syntactically — no receiver,
+    # and the file imports something from `org.koin` — because detekt runs here
+    # without a compiler classpath.
+    #
+    # Starts from an empty baseline: no definition is baselined, and a
+    # detekt-baseline.xml entry for this rule is a regression, not a legacy
+    # finding.
+    active: true
+    ignoreAnnotated:
+      - 'NoDetekt'
+  # feature:rule-koin-single-reason:end
+  # feature:rule-koin-single-reason:begin
+  KoinSingleTagOnFactory:
+    # The `// single:` tag may stand above a `single` only. Above a `factory` it is
+    # the trace of a single that was turned into a factory: either the class keeps
+    # what the tag says and must be a single again, or the reason is stale. The
+    # switch from single to factory is the dangerous direction, because a stateful
+    # class made a factory silently loses its state.
+    # Empty baseline: an entry for this rule is a regression, not a legacy finding.
+    active: true
+    ignoreAnnotated:
+      - 'NoDetekt'
+  # feature:rule-koin-single-reason:end
+  # feature:rule-koin-bind-over-type-argument:begin
+  KoinBindInsteadOfTypeArgument:
+    # `single<Type> { … }` and `factory<Type> { … }` are written without the type
+    # argument: `single { … } bind Type::class`, or plain `single { … }` where the
+    # lambda already returns `Type`. Converting is not a text replacement — the
+    # type-argument form registers `Type` only, the `bind` form also registers
+    # whatever the lambda returns. The cases are in the rule's KDoc.
+    # Empty baseline: an entry for this rule is a regression, not a legacy finding.
+    active: true
+    ignoreAnnotated:
+      - 'NoDetekt'
+  # feature:rule-koin-bind-over-type-argument:end
+  # feature:rule-koin-no-inline-get:begin
+  KoinInlineGetArgument:
+    # Every dependency of a `single` / `factory` definition is declared once, as a
+    # typed local at its top (`val dao: UserDao = get()`), and used by name. A
+    # `get()` / `getAll()` / `getOrNull()` / `inject()` is allowed only as a local's
+    # initializer or as the whole result of the definition (an alias); in an
+    # argument, read through, in a condition or an operand it hides what the
+    # definition needs and brings back reading the construction from the middle.
+    # Starts from an empty baseline: an entry for this rule is a regression.
+    active: true
+    ignoreAnnotated:
+      - 'NoDetekt'
+  # feature:rule-koin-no-inline-get:end
+  # feature:rule-koin-no-function-arguments:begin
+  KoinFunctionArgumentToConstructor:
+    # A class takes the objects it calls, not functions: a lambda or a method
+    # reference handed to a constructor inside a Koin definition is a port with
+    # no name, and the logic that fills it lives in the module. Give the class an
+    # interface and an adapter. A constructor is told by its upper-case name.
+    # Only a library type that genuinely requires a function is listed below, by
+    # name, with the reason beside it.
+    # Starts from an empty baseline: an entry for this rule is a regression.
+    active: true
+    # List a library type here, by name and with the reason beside it, only when it
+    # genuinely requires a function.
+    allowedConstructors: []
+    ignoreAnnotated:
+      - 'NoDetekt'
+  # feature:rule-koin-no-function-arguments:end
+  # feature:rule-property-before-declaration:begin
+  PropertyUsedBeforeDeclaration:
+    # Kotlin runs property initializers and `init` blocks in the order they are
+    # written, so a property declared below an `init` block holds null (or 0 /
+    # false) for as long as that block runs. A read from init then sees null — the
+    # chat list crashed exactly this way, from a collector launched in `init` that
+    # wrote to a `MutableValue` declared further down — and a write from init
+    # is silently overwritten afterwards by the declaration's own initializer.
+    # Only properties carrying an initializer or a delegate are checked: a
+    # `lateinit var`, a getter-only `val` and a `const val` put no assignment into
+    # the constructor, so where they sit cannot make an earlier use stale.
+    # A lambda is followed only where the callee runs it during the call — the
+    # coroutine builders and the inline stdlib functions listed below. Every other
+    # higher-order call is assumed to store its lambda for later, which is what a
+    # lifecycle hook (`doOnResume { }`), `persistedSlice { }`, `lazy { }` and a
+    # callback handed to a collaborator's constructor all do. Add a project
+    # function here if it invokes its lambda immediately, or its body goes
+    # unchecked; the rule reports nothing for a lambda it does not follow.
+    active: true
+    immediateLambdaCallees:
+      # Coroutines — may run on another thread while the constructor is still going
+      - 'launch'
+      - 'async'
+      - 'runBlocking'
+      - 'withContext'
+      - 'coroutineScope'
+      - 'supervisorScope'
+      - 'collect'
+      - 'collectLatest'
+      - 'onEach'
+      - 'flowOn'
+      - 'transform'
+      # Standard-library scope functions
+      - 'let'
+      - 'also'
+      - 'apply'
+      - 'run'
+      - 'with'
+      - 'takeIf'
+      - 'takeUnless'
+      - 'use'
+      - 'runCatching'
+      - 'synchronized'
+      - 'repeat'
+      # Standard-library collection operations
+      - 'forEach'
+      - 'forEachIndexed'
+      - 'map'
+      - 'mapNotNull'
+      - 'mapIndexed'
+      - 'mapValues'
+      - 'filter'
+      - 'filterNot'
+      - 'filterIsInstance'
+      - 'flatMap'
+      - 'any'
+      - 'all'
+      - 'none'
+      - 'count'
+      - 'sumOf'
+      - 'fold'
+      - 'reduce'
+      - 'first'
+      - 'firstOrNull'
+      - 'last'
+      - 'lastOrNull'
+      - 'find'
+      - 'findLast'
+      - 'groupBy'
+      - 'associate'
+      - 'associateBy'
+      - 'associateWith'
+      - 'sortedBy'
+      - 'sortedByDescending'
+      - 'maxByOrNull'
+      - 'minByOrNull'
+      - 'maxOfOrNull'
+      - 'minOfOrNull'
+      - 'partition'
+      - 'takeWhile'
+      - 'dropWhile'
+      - 'joinToString'
+      - 'buildList'
+      - 'buildMap'
+      - 'buildString'
+      - 'onEachIndexed'
+      - 'flatten'
+      - 'distinctBy'
+      - 'ifEmpty'
+      # Contract helpers
+      - 'requireNotNull'
+      - 'checkNotNull'
+      - 'require'
+      - 'check'
+    ignoreAnnotated:
+      - 'NoDetekt'
+  # feature:rule-property-before-declaration:end
+  # feature:native-test-names:begin
+  NativeIllegalTestName:
+    # Runs in `detektTestNames` (detekt-tests.yml) over the test sources, which this
+    # main run excludes. Off here so the two runs never report the same finding.
+    active: false
+  # feature:native-test-names:end

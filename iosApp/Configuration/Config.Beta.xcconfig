@@ -1,0 +1,9 @@
+#include "Config.xcconfig"
+
+PRODUCT_BUNDLE_IDENTIFIER=$(APP_ID).beta
+DISPLAY_NAME=KMP Template Beta
+
+// The Kotlin plugin infers the framework build type for Debug and Release only; Beta, like Android's
+// beta build type, is the release code path.
+KOTLIN_FRAMEWORK_BUILD_TYPE=release
+APP_BUILD_VARIANT=beta

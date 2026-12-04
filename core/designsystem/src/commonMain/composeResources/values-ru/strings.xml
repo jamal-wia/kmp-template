@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_retry">Повторить</string>
+    <string name="common_ok">OK</string>
+    <string name="common_cancel">Отмена</string>
+    <string name="common_back">Назад</string>
+    <string name="common_loading">Загрузка…</string>
+    <string name="common_empty">Здесь пока ничего нет</string>
+    <string name="password_show">Показать</string> <!-- feature:password-field:line -->
+    <string name="password_hide">Скрыть</string> <!-- feature:password-field:line -->
+    <string name="offline_banner">Нет подключения к интернету</string> <!-- feature:offline-banner:line -->
+    <string name="error_no_connection">Нет связи. Проверьте интернет и попробуйте ещё раз.</string>
+    <string name="error_malformed_response">Не удалось прочитать ответ сервера. Обновите приложение или попробуйте позже.</string>
+    <string name="error_unauthorized">Сессия завершена. Войдите снова.</string>
+    <string name="error_forbidden">Нет доступа.</string>
+    <string name="error_not_found">Не найдено.</string>
+    <string name="error_client">Не удалось выполнить запрос.</string>
+    <string name="error_server">На сервере что-то пошло не так. Попробуйте позже.</string>
+</resources>

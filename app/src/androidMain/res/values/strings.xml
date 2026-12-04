@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android resources hold only what the system reads outside Compose: the launcher label and the
+         notification channel. Every UI string is a Compose resource. -->
+    <string name="app_name">KMP Template</string>
+    <string name="notification_channel_default_id" translatable="false">default</string>
+    <string name="notification_channel_default_name">Notifications</string>
+</resources>

@@ -1,0 +1,26 @@
+// Settings shared by the three configurations. The display name and the bundle id's suffix live in
+// Config.<Configuration>.xcconfig, matching Android's applicationIdSuffix scheme (.debug / .beta), so
+// Debug, Beta and Release install side by side on one device.
+
+// The app's id, product name and version (APP_ID, APP_PRODUCT_NAME, APP_VERSION_CODE, APP_VERSION_NAME).
+// They are written only in gradle/libs.versions.toml; :app:generateIosIdentityXcconfig copies them into
+// Identity.xcconfig (gitignored), and every scheme runs that task as a pre-action, so the file is current
+// before each build. Optional include: a fresh checkout has no file until its first build writes it.
+#include? "Identity.xcconfig"
+
+
+// The organisation's Apple team.
+// feature:dev-team-override:begin
+// A developer without access to it overrides this for Debug only — see Config.Debug.xcconfig and the README.
+// feature:dev-team-override:end
+TEAM_ID=
+
+PRODUCT_NAME=$(APP_PRODUCT_NAME)
+
+CURRENT_PROJECT_VERSION=$(APP_VERSION_CODE)
+MARKETING_VERSION=$(APP_VERSION_NAME)
+
+// APP_BUILD_VARIANT (debug | beta | release) is NOT defaulted here on purpose: every configuration names itself in
+// its own Config.<Configuration>.xcconfig, and the app refuses to start on a missing or unknown value. It is the one
+// key the Kotlin side reads (via Info.plist) to learn what kind of build it is: the dev menu, the verbose log and
+// the variant the backend sees all follow it. IosBuildVariantKeyTest pins this.

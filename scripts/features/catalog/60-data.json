@@ -1,0 +1,193 @@
+{
+  "group": "Network, session, data",
+  "doc": "docs/network-session-data.md",
+  "order": 60,
+  "features": [
+    {
+      "id": "http-client",
+      "kind": "base",
+      "title": "HTTP client",
+      "summary": "one Ktor client per platform engine with JSON that tolerates new server fields, timeouts, request logging that never prints bodies or tokens, and a default base URL.",
+      "why_base": "every feature talks to the backend through it"
+    },
+    {
+      "id": "typed-results",
+      "kind": "base",
+      "title": "Typed API results",
+      "summary": "every call returns a sealed result (success, failure with the server's error, network error) and never throws except on cancellation, and a failure maps to a user-facing error kind.",
+      "why_base": "feature code is written against these types"
+    },
+    {
+      "id": "app-config",
+      "kind": "base",
+      "title": "Start-up configuration snapshot",
+      "summary": "an immutable snapshot of the backend address and debug flag is built before the DI graph starts and never changes in place.",
+      "why_base": "the HTTP client and the DI graph are built from it"
+    },
+    {
+      "id": "token-refresh",
+      "kind": "base",
+      "title": "Bearer token with one refresh",
+      "summary": "the access token is read from storage per request, a 401 from the backend triggers exactly one single-flight refresh and one re-send, and a rejected refresh token ends the session.",
+      "why_base": "the authenticated client and the session end are built around it"
+    },
+    {
+      "id": "backend-origin-guard",
+      "kind": "base",
+      "title": "Backend origin guard",
+      "summary": "the token goes only to the backend's exact origin, and a base URL that is not absolute is rejected when the client is built.",
+      "why_base": "it is a security control of the client"
+    },
+    {
+      "id": "session-pinning",
+      "kind": "base",
+      "title": "Requests pinned to their session",
+      "summary": "each request is stamped with the session it was sent under and is never re-sent under another user.",
+      "why_base": "the authenticated client is built on it"
+    },
+    {
+      "id": "token-storage",
+      "kind": "base",
+      "title": "Secure session storage",
+      "summary": "the session (tokens, user id, session id) lives in the platform's secure store, survives a reboot's keychain delay, and a damaged entry is discarded and reported once.",
+      "why_base": "every authenticated request reads it"
+    },
+    {
+      "id": "session",
+      "kind": "base",
+      "title": "Session manager",
+      "summary": "a forced logout runs every layer's session cleaner concurrently, each bounded and isolated, then navigates, and a session ends once however many parties notice.",
+      "why_base": "sign-out for every feature runs through it"
+    },
+    {
+      "id": "room-database",
+      "kind": "base",
+      "title": "Room database",
+      "summary": "one Room database for the app with schema export, an empty migration list, bundled SQLite on both platforms and a per-platform file path.",
+      "why_base": "the outbox and the features store their data in it"
+    },
+    {
+      "id": "outbox",
+      "kind": "base",
+      "title": "Transactional outbox",
+      "summary": "work owed to the backend is queued in the app database in the same transaction as the local write, survives process death, waits for the network, retries with back-off and parks poison items, and the platform wakes it (WorkManager, background task).",
+      "why_base": "with the sample left out the outbox table is the only table, and Room refuses a database with no table"
+    },
+    {
+      "id": "connectivity",
+      "kind": "base",
+      "title": "Connectivity observer",
+      "summary": "a flow says whether the device is online, from the platform's network callbacks, starting optimistic.",
+      "why_base": "the outbox's network gate reads it"
+    },
+    {
+      "id": "coroutines",
+      "kind": "base",
+      "title": "Injected dispatchers and app scope",
+      "summary": "code takes its dispatchers and the process-lifetime scope as injected types instead of naming them, so tests can replace them.",
+      "why_base": "every layer is written against them"
+    },
+    {
+      "id": "logging",
+      "kind": "base",
+      "title": "Logging",
+      "summary": "a tag logger with lazy messages, verbose in debug and warnings only in release, working before the DI graph starts.",
+      "why_base": "every module logs through it"
+    },
+    {
+      "id": "analytics-seams",
+      "kind": "base",
+      "title": "Analytics and crash reporter seams",
+      "summary": "features log events and non-fatal errors through two small interfaces with no-op defaults, so no feature names a vendor, and sign-out clears the user ids.",
+      "why_base": "the vendor implementations and the session cleaner bind to them"
+    },
+    {
+      "id": "settings-store",
+      "kind": "base",
+      "title": "Persisted app settings",
+      "summary": "the theme mode and the language are kept in the plain store, published as flows and applied to the platform, with a catalog of the supported languages.",
+      "why_base": "the design system reads the language catalog"
+    },
+    {
+      "id": "device-headers",
+      "kind": "optional",
+      "title": "Device and app headers",
+      "summary": "every backend request carries the app version, build, variant, platform, OS, device model and a persistent device id, and only the backend's own origin receives them.",
+      "paths": [
+        "core/network/src/commonMain/kotlin/com/example/template/core/network/DeviceHeadersProvider.kt",
+        "core/network/src/commonTest/kotlin/com/example/template/core/network/DeviceHeadersTest.kt",
+        "app/src/commonMain/kotlin/com/example/template/network/AppDeviceHeadersProvider.kt",
+        "core/platform/src/commonMain/kotlin/com/example/template/core/platform/DeviceInfo.kt",
+        "core/platform/src/androidMain/kotlin/com/example/template/core/platform/DeviceInfo.android.kt",
+        "core/platform/src/iosMain/kotlin/com/example/template/core/platform/DeviceInfo.ios.kt",
+        "core/platform/src/commonMain/kotlin/com/example/template/core/platform/BuildInfo.kt",
+        "core/platform/src/androidMain/kotlin/com/example/template/core/platform/BuildInfo.android.kt",
+        "core/platform/src/iosMain/kotlin/com/example/template/core/platform/BuildInfo.ios.kt"
+      ]
+    },
+    {
+      "id": "mock-backend",
+      "kind": "optional",
+      "title": "Mock backend",
+      "summary": "a debug build can answer every request in process from per-feature mock responders, so the app runs end to end with no server.",
+      "requires": [
+        "dev-menu"
+      ],
+      "paths": [
+        "core/network/src/commonMain/kotlin/com/example/template/core/network/mock/",
+        "feature/sample/src/commonMain/kotlin/com/example/template/feature/sample/data/remote/SampleMockResponder.kt"
+      ]
+    },
+    {
+      "id": "url-opener",
+      "kind": "optional",
+      "title": "Open links in the browser",
+      "summary": "`UrlOpener` hands an absolute URL to the platform (browser or the app that owns the link) from shared code.",
+      "paths": [
+        "core/platform/src/commonMain/kotlin/com/example/template/core/platform/UrlOpener.kt",
+        "core/platform/src/androidMain/kotlin/com/example/template/core/platform/AndroidUrlOpener.kt",
+        "core/platform/src/iosMain/kotlin/com/example/template/core/platform/IosUrlOpener.kt"
+      ]
+    },
+    {
+      "id": "signed-in-constraint",
+      "kind": "optional",
+      "title": "Queue work until signed in",
+      "summary": "an outbox constraint that holds queued work back until a user is signed in, and releases it when a session starts.",
+      "paths": [
+        "core/outbox/src/commonMain/kotlin/com/example/template/core/outbox/SignedInConstraintProvider.kt",
+        "core/outbox/src/commonTest/kotlin/com/example/template/core/outbox/SignedInConstraintProviderTest.kt"
+      ]
+    },
+    {
+      "id": "request-retry",
+      "kind": "optional",
+      "title": "Retry on network failure",
+      "summary": "the HTTP client repeats a request that failed in transport, with exponential back-off and a cap, while its session is still current.",
+      "paths": [
+        "core/network/src/commonTest/kotlin/com/example/template/core/network/NetworkRetryTest.kt"
+      ]
+    },
+    {
+      "id": "crash-log-bridge",
+      "kind": "optional",
+      "title": "Errors in the log reach the crash reporter",
+      "summary": "every error logged through the logger becomes a non-fatal crash report and every warning a breadcrumb.",
+      "paths": [
+        "core/analytics/src/commonMain/kotlin/com/example/template/core/analytics/CrashReporterLogSink.kt",
+        "core/analytics/src/commonTest/kotlin/com/example/template/core/analytics/CrashReporterLogSinkTest.kt"
+      ]
+    },
+    {
+      "id": "crash-capture",
+      "kind": "optional",
+      "title": "Crash written to a file",
+      "summary": "an uncaught exception is saved to a file before the process dies and logged as an error at the next start, on both platforms.",
+      "paths": [
+        "core/logger/src/commonMain/kotlin/com/example/template/core/logger/crash/",
+        "core/logger/src/androidMain/kotlin/com/example/template/core/logger/crash/",
+        "core/logger/src/iosMain/kotlin/com/example/template/core/logger/crash/"
+      ]
+    }
+  ]
+}

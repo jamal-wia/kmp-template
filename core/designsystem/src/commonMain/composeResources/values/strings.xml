@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_retry">Retry</string>
+    <string name="common_ok">OK</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_back">Back</string>
+    <string name="common_loading">Loading…</string>
+    <string name="common_empty">Nothing here yet</string>
+    <string name="password_show">Show</string> <!-- feature:password-field:line -->
+    <string name="password_hide">Hide</string> <!-- feature:password-field:line -->
+    <string name="offline_banner">You are offline</string> <!-- feature:offline-banner:line -->
+    <string name="error_no_connection">No connection. Check the internet and try again.</string>
+    <string name="error_malformed_response">The server\'s answer could not be read. Update the app or try later.</string>
+    <string name="error_unauthorized">Your session has ended. Sign in again.</string>
+    <string name="error_forbidden">You do not have access to this.</string>
+    <string name="error_not_found">Not found.</string>
+    <string name="error_client">The request could not be completed.</string>
+    <string name="error_server">Something went wrong on our side. Try again later.</string>
+</resources>

@@ -1,0 +1,260 @@
+{
+  "group": "UI kit",
+  "doc": "docs/ui-kit.md",
+  "order": 50,
+  "features": [
+    {
+      "id": "design-theme",
+      "kind": "base",
+      "title": "Design tokens and theme",
+      "summary": "colours, type, shapes, spacing and sizes are named tokens read through `AppTheme.*` and mirrored into `MaterialTheme`, so stock Material 3 components follow the palette and a rebrand is one palette file.",
+      "why_base": "every screen reads its look from `AppTheme`, and the app root wraps the whole UI in it."
+    },
+    {
+      "id": "preview-theme",
+      "kind": "base",
+      "title": "Preview theme",
+      "summary": "`AppPreviewTheme` styles `@Preview`s and UI tests without Koin or settings, and debug builds carry the Compose tooling that renders previews.",
+      "why_base": "the previews and UI tests of the sample and settings screens are written against it."
+    },
+    {
+      "id": "shared-resources",
+      "kind": "base",
+      "title": "Shared strings and icons",
+      "summary": "the design system publishes localised strings (retry, loading, empty, back, error messages) and icons in English, Russian and Arabic for every UI module.",
+      "why_base": "the screen states, the top bar and the error texts read them, and every screen uses those."
+    },
+    {
+      "id": "app-buttons",
+      "kind": "base",
+      "title": "Buttons with a loading state",
+      "summary": "`AppPrimaryButton` swaps its label for a spinner and ignores clicks meanwhile (a double-tap guard), with secondary and text variants that wrap at large fonts.",
+      "why_base": "the sample detail screen and the screen states use them."
+    },
+    {
+      "id": "app-text-field",
+      "kind": "base",
+      "title": "Text field",
+      "summary": "`AppTextField` is a labelled field that leaves the value to the caller and shows its error in red under the field.",
+      "why_base": "the dev menu uses it for the custom backend address."
+    },
+    {
+      "id": "app-top-bar",
+      "kind": "base",
+      "title": "Top bar",
+      "summary": "`AppTopBar` has a centred title, a back arrow that mirrors in right-to-left languages, a test-tagged back button and an actions slot.",
+      "why_base": "the sample and settings screens use it."
+    },
+    {
+      "id": "screen-states",
+      "kind": "base",
+      "title": "Loading, error and empty states",
+      "summary": "`AppLoadingState`, `AppErrorState` with retry, `AppEmptyState` and `AppInlineErrorFooter` give every screen the same localised, test-tagged states.",
+      "why_base": "the sample screens use them."
+    },
+    {
+      "id": "api-error-text",
+      "kind": "base",
+      "title": "Localised API error text",
+      "summary": "`ApiErrorKind.toUiText()` maps each failure kind of a call to one shared localised message.",
+      "why_base": "the sample list screen shows its errors through it."
+    },
+    {
+      "id": "ui-text",
+      "kind": "base",
+      "title": "Context-free UI text",
+      "summary": "`UiText` lets a view model carry a localisable message without a `Context`; it is read in a composable or in a coroutine for notifications and workers.",
+      "why_base": "the error texts and the sample screens are built on it."
+    },
+    {
+      "id": "immutable-collections",
+      "kind": "base",
+      "title": "Immutable collections",
+      "summary": "`ImmutableList`, `ImmutableMap` and `ImmutableSet` wrap read-only collections so Compose can skip recomposition, with copy-on-write helpers.",
+      "why_base": "the sample screen state and its tests use `ImmutableList`."
+    },
+    {
+      "id": "app-version",
+      "kind": "base",
+      "title": "App version value",
+      "summary": "`AppVersion(name, code)` is built from the generated build constants and handed to the network headers and the settings screen.",
+      "why_base": "the DI graph, the device headers and the settings screen read it."
+    },
+    {
+      "id": "no-detekt",
+      "kind": "base",
+      "title": "The @NoDetekt exemption",
+      "summary": "`@NoDetekt` exempts a reviewed class or function from the detekt rules that honour it.",
+      "why_base": "`detekt.yml` lists it as `ignoreAnnotated` for most rules and a rule test checks it."
+    },
+    {
+      "id": "contrast-test",
+      "kind": "optional",
+      "title": "Palette contrast test",
+      "summary": "`ContrastTest` fails the build when a text and background pair of the light or dark palette falls below WCAG AA.",
+      "paths": [
+        "core/designsystem/src/commonTest/kotlin/com/example/template/core/designsystem/ContrastTest.kt"
+      ]
+    },
+    {
+      "id": "font-scale",
+      "kind": "optional",
+      "title": "Font scale",
+      "summary": "`AppTheme(fontScale)` multiplies the system font size for an in-app text-size setting, and `withoutFontScale` / `scaledLikeText` keep fixed-size graphics and text boxes right at any size.",
+      "paths": [
+        "core/designsystem/src/commonMain/kotlin/com/example/template/core/designsystem/component/text/"
+      ]
+    },
+    {
+      "id": "user-avatar",
+      "kind": "optional",
+      "title": "User avatar",
+      "summary": "`UserAvatar` shows a photo through Coil over initials (up to two letters, `?` when empty) that ignore the font size.",
+      "requires": [
+        "font-scale"
+      ],
+      "paths": [
+        "core/designsystem/src/commonMain/kotlin/com/example/template/core/designsystem/component/avatar/",
+        "core/designsystem/src/commonTest/kotlin/com/example/template/core/designsystem/InitialsTest.kt"
+      ]
+    },
+    {
+      "id": "count-badge",
+      "kind": "optional",
+      "title": "Count badge",
+      "summary": "`AppCountBadge` is hidden at zero, shows `99+` above 99 and grows with the text.",
+      "paths": [
+        "core/designsystem/src/commonMain/kotlin/com/example/template/core/designsystem/component/badge/"
+      ]
+    },
+    {
+      "id": "offline-banner",
+      "kind": "optional",
+      "title": "Offline banner",
+      "summary": "`OfflineBanner` slides in while the device is offline, driven by the connectivity observer.",
+      "paths": [
+        "core/designsystem/src/commonMain/kotlin/com/example/template/core/designsystem/component/banner/"
+      ]
+    },
+    {
+      "id": "app-dialogs",
+      "kind": "optional",
+      "title": "Confirm and message dialogs",
+      "summary": "`AppConfirmDialog` (with a destructive colour) and `AppMessageDialog` give questions and outcomes one look and shared test tags.",
+      "paths": [
+        "core/designsystem/src/commonMain/kotlin/com/example/template/core/designsystem/component/dialog/"
+      ]
+    },
+    {
+      "id": "bottom-sheet",
+      "kind": "optional",
+      "title": "Bottom sheet",
+      "summary": "`AppBottomSheet` opens fully expanded, so a half-open sheet never hides the action.",
+      "paths": [
+        "core/designsystem/src/commonMain/kotlin/com/example/template/core/designsystem/component/sheet/"
+      ]
+    },
+    {
+      "id": "otp-field",
+      "kind": "optional",
+      "title": "One-time code field",
+      "summary": "`AppOtpField` draws one cell per digit over a single hidden text field, so paste and SMS autofill work, with digits only and an error outline.",
+      "paths": [
+        "core/designsystem/src/commonMain/kotlin/com/example/template/core/designsystem/component/otp/"
+      ]
+    },
+    {
+      "id": "password-field",
+      "kind": "optional",
+      "title": "Password field",
+      "summary": "`AppPasswordField` hides its text with a Show/Hide toggle that survives rotation.",
+      "paths": [
+        "core/designsystem/src/commonMain/kotlin/com/example/template/core/designsystem/component/textfield/AppPasswordField.kt"
+      ]
+    },
+    {
+      "id": "skeleton-placeholder",
+      "kind": "optional",
+      "title": "Skeleton placeholder",
+      "summary": "`AppSkeleton` is a pulsing placeholder whose alpha is read in the draw phase, so it never recomposes.",
+      "paths": [
+        "core/designsystem/src/commonMain/kotlin/com/example/template/core/designsystem/component/skeleton/"
+      ]
+    },
+    {
+      "id": "form-container",
+      "kind": "optional",
+      "title": "Form screen container",
+      "summary": "`FormScreenContainer` scrolls, stays above the keyboard, caps its width on tablets and clears focus on a tap outside.",
+      "paths": [
+        "core/designsystem/src/commonMain/kotlin/com/example/template/core/designsystem/component/layout/"
+      ]
+    },
+    {
+      "id": "transient-messages",
+      "kind": "optional",
+      "title": "One-off message bus",
+      "summary": "`TransientMessageBus` carries one-off messages that a rotation does not replay, shown as a snackbar by `ObserveTransientMessages`.",
+      "paths": [
+        "core/designsystem/src/commonMain/kotlin/com/example/template/core/designsystem/component/message/"
+      ]
+    },
+    {
+      "id": "plural-fallback",
+      "kind": "optional",
+      "title": "Plural strings for any language",
+      "summary": "`appPluralStringResource` shows a single form for a language without CLDR plural rules instead of crashing Compose.",
+      "paths": [
+        "core/designsystem/src/commonMain/kotlin/com/example/template/core/designsystem/util/AppPluralStringResource.kt",
+        "core/util/src/commonMain/kotlin/com/example/template/core/util/AppPluralStringResource.kt"
+      ]
+    },
+    {
+      "id": "email-validator",
+      "kind": "optional",
+      "title": "Email validator",
+      "summary": "`EmailValidator` checks an address structurally without a regular expression, so it runs on every platform.",
+      "paths": [
+        "core/util/src/commonMain/kotlin/com/example/template/core/util/EmailValidator.kt",
+        "core/util/src/commonTest/kotlin/com/example/template/core/util/EmailValidatorTest.kt"
+      ]
+    },
+    {
+      "id": "password-validator",
+      "kind": "optional",
+      "title": "Password validator",
+      "summary": "`PasswordValidator` returns the first unmet rule (too short, no capital, no digit) of a password.",
+      "paths": [
+        "core/util/src/commonMain/kotlin/com/example/template/core/util/PasswordValidator.kt",
+        "core/util/src/commonTest/kotlin/com/example/template/core/util/PasswordValidatorTest.kt"
+      ]
+    },
+    {
+      "id": "name-validator",
+      "kind": "optional",
+      "title": "Name validator",
+      "summary": "`NameValidator.hasInvalidChars` accepts letters of any script, spaces, hyphens and apostrophes in a person's name.",
+      "paths": [
+        "core/util/src/commonMain/kotlin/com/example/template/core/util/NameValidator.kt"
+      ]
+    },
+    {
+      "id": "duration-format",
+      "kind": "optional",
+      "title": "Duration formatting",
+      "summary": "`formatSecondsToMinutesSeconds` turns seconds into `mm:ss`.",
+      "paths": [
+        "core/util/src/commonMain/kotlin/com/example/template/core/util/DurationFormat.kt"
+      ]
+    },
+    {
+      "id": "current-time-millis",
+      "kind": "optional",
+      "title": "Current time in milliseconds",
+      "summary": "`currentTimeMillis()` reads the system clock on every platform through `kotlin.time`.",
+      "paths": [
+        "core/util/src/commonMain/kotlin/com/example/template/core/util/CurrentTimeMillis.kt"
+      ]
+    }
+  ]
+}

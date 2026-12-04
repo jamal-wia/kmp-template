@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_list_title">Примеры</string>
+    <string name="sample_detail_title">Подробности</string>
+    <string name="sample_detail_missing">Этот элемент больше недоступен.</string>
+    <string name="sample_favorite_add">В избранное</string>
+    <string name="sample_favorite_remove">Убрать из избранного</string>
+    <string name="sample_settings">Настройки</string> <!-- feature:settings-feature:line -->
+</resources>

@@ -1,0 +1,86 @@
+{
+  "group": "iOS shell",
+  "doc": "docs/ios-shell.md",
+  "order": 80,
+  "features": [
+    {
+      "id": "identity-xcconfig",
+      "kind": "base",
+      "title": "Generated iOS identity",
+      "summary": "Gradle writes the app id, product name and version into the git-ignored `Identity.xcconfig`, and every Xcode scheme refreshes it before each build.",
+      "why_base": "the xcconfig layering, the bundle ids and the product name all read their values from that generated file."
+    },
+    {
+      "id": "xcconfig-layering",
+      "kind": "base",
+      "title": "Layered xcconfig files",
+      "summary": "`Config.xcconfig` holds the shared settings and one small file per configuration adds its bundle-id suffix, display name and build variant, so Debug, Beta and Release install side by side.",
+      "why_base": "the Xcode project's configurations point at these files for every setting they carry."
+    },
+    {
+      "id": "build-variant-key",
+      "kind": "base",
+      "title": "Build variant key",
+      "summary": "each configuration names itself once as `APP_BUILD_VARIANT`, carried by `Info.plist`, and the Kotlin side reads it to know whether this is a debug, beta or release build.",
+      "why_base": "the dev menu, the verbose log and the variant the backend sees all follow this key, and the app refuses to start without it."
+    },
+    {
+      "id": "kotlin-framework-phase",
+      "kind": "base",
+      "title": "Kotlin framework build phase",
+      "summary": "an Xcode build phase runs `embedAndSignAppleFrameworkForXcode` so the shared Kotlin code is compiled and embedded on every build; user-script sandboxing is off so the phases can reach the Gradle outputs.",
+      "why_base": "without this phase the iOS app has no shared code to run."
+    },
+    {
+      "id": "uikit-shell",
+      "kind": "base",
+      "title": "UIKit app shell",
+      "summary": "a UIKit `AppDelegate` starts the Kotlin graph on every launch, background ones included, and a `SceneDelegate` builds the window with Compose only when a scene connects, so the shell controls the status bar and home indicator.",
+      "why_base": "it is the iOS entry point that hosts the Compose UI."
+    },
+    {
+      "id": "info-plist-keys",
+      "kind": "base",
+      "title": "Info.plist decisions",
+      "summary": "120 Hz on phones, no export-compliance prompt, the app's languages, the launch screen and the display name are set once in `Info.plist`.",
+      "why_base": "an iOS app needs an Info.plist; these keys are its settings, not code that can be left out."
+    },
+    {
+      "id": "identity-verify-phase",
+      "kind": "optional",
+      "title": "Stale identity check",
+      "summary": "the first Xcode build phase fails the build when `Identity.xcconfig` disagrees with the version catalog, which catches a build that bypassed the scheme or a pre-action that failed.",
+      "toggles": [
+        {
+          "file": "iosApp/iosApp.xcodeproj/project.pbxproj",
+          "find": "\t\t\t\tFB00000000000000000000A7 /* Verify Identity.xcconfig */,\n",
+          "replace": ""
+        },
+        {
+          "file": "iosApp/iosApp.xcodeproj/project.pbxproj",
+          "find": "\t\tFB00000000000000000000A7 /* Verify Identity.xcconfig */ = {\n\t\t\tisa = PBXShellScriptBuildPhase;\n\t\t\talwaysOutOfDate = 1;\n\t\t\tbuildActionMask = 2147483647;\n\t\t\tfiles = (\n\t\t\t);\n\t\t\tinputFileListPaths = (\n\t\t\t);\n\t\t\tinputPaths = (\n\t\t\t);\n\t\t\tname = \"Verify Identity.xcconfig\";\n\t\t\toutputFileListPaths = (\n\t\t\t);\n\t\t\toutputPaths = (\n\t\t\t);\n\t\t\trunOnlyForDeploymentPostprocessing = 0;\n\t\t\tshellPath = /bin/sh;\n\t\t\tshellScript = \"# The app's id, product name and version are written only in gradle/libs.versions.toml. Xcode has them from\\n# Identity.xcconfig, which the scheme's pre-action generates before the build. This phase, the first one, fails\\n# the build when the two disagree: a build that did not go through a scheme, or a pre-action that failed\\n# (Xcode ignores that), would otherwise ship stale values without a word.\\ntoml=\\\"$SRCROOT/../gradle/libs.versions.toml\\\"\\nfix=\\\"Build through the scheme, or run ./gradlew :app:generateIosIdentityXcconfig\\\"\\ncheck() {\\n  expected=\\\"$(sed -n \\\"s/^$1 *= *\\\\\\\"\\\\([^\\\\\\\"]*\\\\)\\\\\\\".*/\\\\1/p\\\" \\\"$toml\\\")\\\"\\n  if [ -z \\\"$expected\\\" ]; then\\n    echo \\\"error: cannot read $1 from gradle/libs.versions.toml; its format changed, so the identity check cannot run\\\" >&2\\n    exit 1\\n  fi\\n  if [ -z \\\"$3\\\" ]; then\\n    echo \\\"error: $2 is empty: Identity.xcconfig is missing. $fix\\\" >&2\\n    exit 1\\n  fi\\n  if [ \\\"$3\\\" != \\\"$expected\\\" ]; then\\n    echo \\\"error: $2 is $3 but gradle/libs.versions.toml says $1 = $expected. $fix\\\" >&2\\n    exit 1\\n  fi\\n}\\ncheck app-id APP_ID \\\"$APP_ID\\\"\\ncheck app-productName APP_PRODUCT_NAME \\\"$APP_PRODUCT_NAME\\\"\\ncheck app-versionCode APP_VERSION_CODE \\\"$APP_VERSION_CODE\\\"\\ncheck app-versionName APP_VERSION_NAME \\\"$APP_VERSION_NAME\\\"\\n\";\n\t\t};\n",
+          "replace": ""
+        },
+        {
+          "file": "README.md",
+          "find": " The first build phase of the app target compares the copy with the catalog and fails the build\nwhen they differ, which covers a build started without a scheme and a pre-action that failed.",
+          "replace": ""
+        }
+      ]
+    },
+    {
+      "id": "dev-team-override",
+      "kind": "optional",
+      "title": "Personal dev-team override",
+      "summary": "a developer runs Debug on their own iPhone with a free personal team through a git-ignored `DevTeam.xcconfig`, without touching the shared team setting.",
+      "paths": []
+    },
+    {
+      "id": "outbox-background-wake",
+      "kind": "optional",
+      "title": "Outbox background wake",
+      "summary": "iOS wakes the app in the background to drain the outbox: the task handler registered at launch, its identifier and the background mode in `Info.plist`.",
+      "paths": []
+    }
+  ]
+}

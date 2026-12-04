@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- The renderer starts a ComponentActivity for every picture; Robolectric starts only declared activities.
+             This module is on a classpath only while `./gradlew screenshot` runs, so no app carries the entry. -->
+        <activity android:name="androidx.activity.ComponentActivity" />
+    </application>
+</manifest>

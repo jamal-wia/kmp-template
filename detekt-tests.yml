@@ -1,0 +1,70 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# detekt over TEST sources — `./gradlew detektTestNames` (part of `check`).
+#
+# The main run (detekt.yml) excludes test code: fixtures, long data tables and
+# descriptive names do not warrant the production style budget. One thing in test
+# code still has to be checked mechanically: Kotlin/Native rejects a backtick test
+# name containing `,()[]{}<>`, and only the iOS test compile shows it — the Android
+# run passes. So this run switches every rule set off and turns that one rule on.
+# ──────────────────────────────────────────────────────────────────────────────
+build:
+  maxIssues: 0
+
+config:
+  validation: true
+
+comments:
+  active: false
+complexity:
+  active: false
+coroutines:
+  active: false
+empty-blocks:
+  active: false
+exceptions:
+  active: false
+naming:
+  active: false
+performance:
+  active: false
+potential-bugs:
+  active: false
+style:
+  active: false
+formatting:
+  active: false
+
+project:
+  # feature:rule-explicit-types:begin
+  ExplicitTypeAnnotation:
+    active: false
+  # feature:rule-explicit-types:end
+  # feature:rule-koin-bind-over-type-argument:begin
+  KoinBindInsteadOfTypeArgument:
+    active: false
+  # feature:rule-koin-bind-over-type-argument:end
+  # feature:rule-koin-no-function-arguments:begin
+  KoinFunctionArgumentToConstructor:
+    active: false
+  # feature:rule-koin-no-function-arguments:end
+  # feature:rule-koin-no-inline-get:begin
+  KoinInlineGetArgument:
+    active: false
+  # feature:rule-koin-no-inline-get:end
+  # feature:rule-koin-single-reason:begin
+  KoinSingleRequiresReason:
+    active: false
+  # feature:rule-koin-single-reason:end
+  # feature:rule-koin-single-reason:begin
+  KoinSingleTagOnFactory:
+    active: false
+  # feature:rule-koin-single-reason:end
+  # feature:rule-property-before-declaration:begin
+  PropertyUsedBeforeDeclaration:
+    active: false
+  # feature:rule-property-before-declaration:end
+  NativeIllegalTestName:
+    active: true
+    # `,` `(` `)` are what actually broke iOS test compiles; brackets are forbidden
+    # pre-emptively. `-` `+` `'` `=` and the em dash compile fine for native.
+    forbiddenCharacters: ',()[]{}<>'

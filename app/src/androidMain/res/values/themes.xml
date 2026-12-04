@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- The window under the Compose tree: matched to the app background so a navigation transition
+         never flashes the platform's default surface. -->
+    <style name="Theme.App.Main" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <!-- Dialog windows (a ModalBottomSheet) take this theme but never pass through enableEdgeToEdge:
+             without these they keep the platform's navigation-bar scrim. -->
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:enforceNavigationBarContrast" tools:targetApi="29">false</item>
+    </style>
+
+    <!-- feature:splash-screen:begin -->
+    <!-- The system splash (androidx core-splashscreen), handed over to Theme.App.Main on the first frame. -->
+    <style name="Theme.App.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/window_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.App.Main</item>
+    </style>
+    <!-- feature:splash-screen:end -->
+</resources>

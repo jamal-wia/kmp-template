@@ -1,0 +1,12 @@
+#include "Config.xcconfig"
+
+// feature:dev-team-override:begin
+// A developer runs on their own iPhone with a free personal team, without joining the org team, by
+// creating Configuration/DevTeam.xcconfig (gitignored) with one line: TEAM_ID=<personal team id>.
+// Debug only, so Beta and Release always sign with the organisation's team.
+#include? "DevTeam.xcconfig"
+// feature:dev-team-override:end
+
+PRODUCT_BUNDLE_IDENTIFIER=$(APP_ID).debug
+DISPLAY_NAME=KMP Template Debug
+APP_BUILD_VARIANT=debug

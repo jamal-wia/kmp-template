@@ -1,0 +1,207 @@
+{
+  "group": "App frame",
+  "doc": "docs/app-frame.md",
+  "order": 40,
+  "features": [
+    {
+      "id": "app-startup",
+      "kind": "base",
+      "title": "Idempotent app start-up",
+      "summary": "one process-wide start, guarded by an atomic flag, brings up the DI graph and the outbox engine once, however many entry points (application, app delegate, first scene) ask for it.",
+      "why_base": "the app has no way to launch without it"
+    },
+    {
+      "id": "dependency-graph",
+      "kind": "base",
+      "title": "Koin dependency graph",
+      "summary": "one Koin module per layer collected into one list, platform bindings per platform, and every definition written under the project's detekt rules.",
+      "why_base": "every layer is wired through it"
+    },
+    {
+      "id": "navigation",
+      "kind": "base",
+      "title": "Screen registry and root stack",
+      "summary": "every screen is registered once, the root stack has a fixed id so it survives process death and rotation, and features reach other features' screens only through route ports.",
+      "why_base": "every screen is reached through it"
+    },
+    {
+      "id": "force-logout",
+      "kind": "base",
+      "title": "Sign-out returns to the start screen",
+      "summary": "ending a session by force (sign-out, a rejected refresh token) returns the root navigation to the start screen, and the handler belongs to one Activity instance so a late teardown cannot clear a new one's.",
+      "why_base": "the session model and the root navigation depend on it"
+    },
+    {
+      "id": "build-types",
+      "kind": "base",
+      "title": "Build types and build flags",
+      "summary": "one Gradle table classifies every Android build type as a developer build or not and names its backend variant, the code reads the answer through one `buildFlags` value on both platforms, and an unclassified build type fails at configuration.",
+      "why_base": "logging, the backend variant and the debug-only code are all read from it"
+    },
+    {
+      "id": "backend-environments",
+      "kind": "base",
+      "title": "Backend environments",
+      "summary": "the backend URLs of production and staging are written in one place, and a build starts on the one its build type implies.",
+      "why_base": "the HTTP client needs a base URL from somewhere"
+    },
+    {
+      "id": "release-shrinking",
+      "kind": "base",
+      "title": "Release shrinking and lint rules",
+      "summary": "R8 runs on release builds with keep rules for the serialized navigation configs, resource shrinking stays off because Compose resources are assets, and a lint file records each ignored check with its reason.",
+      "why_base": "a release build cannot be produced without deciding these"
+    },
+    {
+      "id": "backups-off",
+      "kind": "base",
+      "title": "Backups switched off",
+      "summary": "Android auto backup is off so the secure session can never be restored on another device.",
+      "why_base": "it is a security default of the manifest"
+    },
+    {
+      "id": "edge-to-edge",
+      "kind": "base",
+      "title": "Edge-to-edge and system bars",
+      "summary": "the app draws edge-to-edge with transparent system bars whose icons follow the theme, on Android and through a bridge to the SwiftUI host on iOS.",
+      "why_base": "the Swift host and the Android theme both read the system bars controller"
+    },
+    {
+      "id": "test-task-defaults",
+      "kind": "base",
+      "title": "Unit test task defaults",
+      "summary": "unit test tasks get the heap, the JVM flag and the parallel forks that Robolectric needs, failed-test logging with full stacks, and the activity stubs its Compose rule starts.",
+      "why_base": "every JVM test of the app and the features runs under it"
+    },
+    {
+      "id": "ios-framework",
+      "kind": "base",
+      "title": "iOS framework export",
+      "summary": "the Compose code is built into one static iOS framework with a bundle id derived from the app id, exporting the modules Swift names.",
+      "why_base": "the iOS app cannot link without it"
+    },
+    {
+      "id": "dev-menu",
+      "kind": "optional",
+      "title": "Debug dev menu",
+      "summary": "a DEV badge in debug builds opens a dialog that switches the backend (production, staging, local or a custom address), signs out and restarts the app; release builds have none.",
+      "paths": [
+        "app/src/commonMain/kotlin/com/example/template/devmenu/",
+        "app/src/commonTest/kotlin/com/example/template/DevMenuConfigStoreTest.kt",
+        "core/platform/src/commonMain/kotlin/com/example/template/core/platform/AppRestarter.kt",
+        "core/platform/src/androidMain/kotlin/com/example/template/core/platform/AndroidAppRestarter.kt",
+        "core/platform/src/iosMain/kotlin/com/example/template/core/platform/IosAppRestarter.kt"
+      ],
+      "toggles": [
+        {
+          "file": "app/src/androidMain/res/xml/network_security_config.xml",
+          "find": "<!-- HTTPS only, except to a backend on the developer's machine (the emulator's host loopback and\n     localhost), which BackendEnvironment.LOCAL points at. -->",
+          "replace": "<!-- HTTPS only. -->"
+        }
+      ]
+    },
+    {
+      "id": "sample-feature",
+      "kind": "optional",
+      "title": "Sample feature",
+      "summary": "a complete reference slice (screens, use cases, repository, Room table, API, outbox handler, session cleaner, tests) to copy the shape of every new feature from; without it the app starts on an empty home screen.",
+      "paths": [
+        "feature/sample/",
+        "app/schemas/com.example.template.database.AppDatabase/1.json"
+      ]
+    },
+    {
+      "id": "app-settings",
+      "kind": "optional",
+      "title": "Theme and language switching",
+      "summary": "the app follows the device theme and language or a choice the user saved, applied to every string, the locale, the layout direction and the theme."
+    },
+    {
+      "id": "settings-feature",
+      "kind": "optional",
+      "title": "Settings screen",
+      "summary": "a screen where the user picks the theme and the language and sees the app version, opened from the sample list.",
+      "requires": [
+        "sample-feature",
+        "app-settings"
+      ],
+      "paths": [
+        "feature/settings/"
+      ]
+    },
+    {
+      "id": "baseline-profile",
+      "kind": "optional",
+      "title": "Baseline profile",
+      "summary": "a separate module records a cold start on a device and writes the baseline profile that the release build ships, so the app starts faster after install.",
+      "paths": [
+        "baselineprofile/"
+      ]
+    },
+    {
+      "id": "release-debuggable",
+      "kind": "optional",
+      "title": "Debuggable release build type",
+      "summary": "a `releaseDebuggable` build type: the release code path, debuggable and not minified, for stepping through release behaviour on a device."
+    },
+    {
+      "id": "build-type-guards",
+      "kind": "optional",
+      "title": "Build type guard tests",
+      "summary": "a behaviour matrix of every build type and iOS configuration is checked against the Gradle table, the values the build recorded and the xcconfig files, and a source guard stops code from reading the build type anywhere else.",
+      "paths": [
+        "app/src/test/kotlin/com/example/template/buildinfo/"
+      ]
+    },
+    {
+      "id": "koin-graph-test",
+      "kind": "optional",
+      "title": "Dependency graph test",
+      "summary": "a test starts the whole production Koin graph and resolves its entry points, and checks that every layer registers its session cleaner, so a missing binding fails the build instead of the launch.",
+      "paths": [
+        "app/src/test/kotlin/com/example/template/KoinGraphTest.kt",
+        "app/src/test/kotlin/com/example/template/TestApplication.kt"
+      ]
+    },
+    {
+      "id": "outbox-contract-test",
+      "kind": "optional",
+      "title": "Outbox store contract test",
+      "summary": "the Room outbox store runs against the uploader library's own contract suite (dedup, order, leases, parking, wipes) on the real table.",
+      "requires": [
+        "koin-graph-test"
+      ],
+      "paths": [
+        "app/src/test/kotlin/com/example/template/RoomOutboxStoreContractTest.kt"
+      ]
+    },
+    {
+      "id": "locale-parity-test",
+      "kind": "optional",
+      "title": "Translation parity test",
+      "summary": "a test fails the build when a translation has a different set of strings from the default language in any module.",
+      "paths": [
+        "app/src/test/kotlin/com/example/template/LocaleStringsParityTest.kt"
+      ]
+    },
+    {
+      "id": "image-loading",
+      "kind": "optional",
+      "title": "Image loading",
+      "summary": "Coil is the app's image loader and fetches through its own HTTP client, which carries no token and no device headers, so a third-party image host never sees them."
+    },
+    {
+      "id": "splash-screen",
+      "kind": "optional",
+      "title": "Splash screen handover",
+      "summary": "the Android system splash shows the launcher icon and hands over to the app theme on the first frame.",
+      "toggles": [
+        {
+          "file": "app/src/androidMain/AndroidManifest.xml",
+          "find": "android:theme=\"@style/Theme.App.Splash\">",
+          "replace": "android:theme=\"@style/Theme.App.Main\">"
+        }
+      ]
+    }
+  ]
+}

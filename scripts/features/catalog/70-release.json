@@ -1,0 +1,146 @@
+{
+  "group": "Builds and release",
+  "doc": "docs/builds-and-release.md",
+  "order": 70,
+  "features": [
+    {
+      "id": "project-generator",
+      "kind": "base",
+      "title": "Project generator",
+      "summary": "`scripts/init.sh` copies the template, renames the package, display name and bundle ids, and creates a git repository with one commit.",
+      "why_base": "it is the tool that makes a project from the template, so it exists only in the template and never reaches a created project."
+    },
+    {
+      "id": "secrets-and-generated-ignores",
+      "kind": "base",
+      "title": "Secrets and generated files ignored",
+      "summary": "`.gitignore` keeps keystores, `local.properties`, Xcode user data and generated files out of git while the Xcode project and its shared schemes stay tracked.",
+      "why_base": "every other feature adds its lines to this one file; a project without it would commit secrets and build output."
+    },
+    {
+      "id": "beta-channel",
+      "kind": "base",
+      "title": "Beta build channel",
+      "summary": "a `beta` Android build type and an iOS Beta configuration run the release code path under their own `.beta` ids, so a QA build installs next to the store build.",
+      "why_base": "the build-type table, the tests that pin it, the xcconfig files, the Xcode project, the schemes and the build scripts all list the same three types, so leaving beta out means rewriting their expectations, not removing code."
+    },
+    {
+      "id": "release-signing",
+      "kind": "base",
+      "title": "Release signing from local.properties",
+      "summary": "the release, beta and release-debuggable builds are signed with a keystore named by the `signing.*` keys of the git-ignored `local.properties`, with a documented template file.",
+      "why_base": "It can be separated, but its marking was not finished and verified; until then it stays in every project."
+    },
+    {
+      "id": "adb-ui-helper",
+      "kind": "base",
+      "title": "adb UI helper",
+      "summary": "`./scripts/ui.sh` dumps the screen, finds an element by test tag or text, taps, types and takes screenshots over adb, for manual and exploratory testing.",
+      "why_base": "It can be separated, but its marking was not finished and verified; until then it stays in every project."
+    },
+    {
+      "id": "firebase",
+      "kind": "base",
+      "title": "Optional Firebase",
+      "summary": "analytics and Crashlytics on both platforms switch on when the project's `google-services.json` / `GoogleService-Info.plist` is present, and stay off (no-op implementations) otherwise.",
+      "why_base": "It can be separated, but its marking was not finished and verified; until then it stays in every project."
+    },
+    {
+      "id": "push",
+      "kind": "base",
+      "title": "Push notifications",
+      "summary": "pushes from FCM (Android) and APNs (iOS) reach one event bus and router, a tapped notification opens the app with its data, and the device's push token goes out as a request header.",
+      "why_base": "It can be separated, but its marking was not finished and verified; until then it stays in every project."
+    },
+    {
+      "id": "setup-script",
+      "kind": "optional",
+      "title": "First-time setup check",
+      "summary": "`./scripts/setup.sh` checks the tools the build needs and writes `local.properties` with this machine's Android SDK.",
+      "paths": [
+        "scripts/setup.sh"
+      ],
+      "toggles": [
+        {
+          "file": "README.md",
+          "find": "./scripts/setup.sh               # checks the tools, creates local.properties\n",
+          "replace": ""
+        },
+        {
+          "file": "README.md",
+          "find": "`./scripts/setup.sh`, or ",
+          "replace": ""
+        }
+      ]
+    },
+    {
+      "id": "build-android",
+      "kind": "optional",
+      "title": "Android build script",
+      "summary": "`./scripts/build-android.sh <debug|beta|release>` builds one Android variant and copies its APK (and AAB) into a folder, failing if nothing was produced.",
+      "paths": [
+        "scripts/build-android.sh"
+      ]
+    },
+    {
+      "id": "archive-ios",
+      "kind": "optional",
+      "title": "iOS archive script",
+      "summary": "`./scripts/archive-ios.sh <Debug|Beta|Release>` builds a team-unsigned Xcode archive named by product, configuration and version, ready for whoever signs and uploads it.",
+      "paths": [
+        "scripts/archive-ios.sh"
+      ]
+    },
+    {
+      "id": "build-all",
+      "kind": "optional",
+      "title": "Build everything at once",
+      "summary": "`./scripts/build-all.sh` builds every Android variant and every iOS archive into one folder, keeping the log of any variant that fails.",
+      "requires": [
+        "build-android",
+        "archive-ios"
+      ],
+      "paths": [
+        "scripts/build-all.sh"
+      ]
+    },
+    {
+      "id": "artifact-naming",
+      "kind": "optional",
+      "title": "Self-describing artifact names",
+      "summary": "APKs and AABs are named `<project>-<variant>-v<code>-n<name>` (a timestamp for debug), so a build handed to someone says what it is without opening it.",
+      "paths": []
+    },
+    {
+      "id": "debug-keystore",
+      "kind": "optional",
+      "title": "Shared debug keystore",
+      "summary": "`debug.keystore` is committed, so every machine signs debug builds with the same key and a debug build installs over one made elsewhere.",
+      "paths": [
+        "debug.keystore"
+      ]
+    },
+    {
+      "id": "maestro",
+      "kind": "optional",
+      "title": "Maestro end-to-end flow",
+      "summary": "`./scripts/maestro.sh` runs the smoke flow in `.maestro/` through the sample list, an item, its detail and the settings screens against the debug build.",
+      "requires": [
+        "sample-feature",
+        "settings-feature",
+        "mock-backend"
+      ],
+      "paths": [
+        "scripts/maestro.sh",
+        ".maestro/"
+      ],
+      "toggles": [
+        {
+          "file": "README.md",
+          "find": " · Maestro.",
+          "replace": "."
+        }
+      ]
+    }
+  ]
+}

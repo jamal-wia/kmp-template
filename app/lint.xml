@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Compose Multiplatform packs UI resources as assets, which the resource shrinker would drop;
+         resource shrinking is off on purpose (see build.gradle.kts). -->
+    <issue id="NotShrinkingResources" severity="ignore" />
+    <!-- Backups are off on purpose (android:allowBackup="false"): the auth session must never be
+         restored onto another device, and everything else is re-fetched. -->
+    <issue id="AllowBackup" severity="ignore" />
+    <issue id="DataExtractionRules" severity="ignore" />
+</lint>

@@ -1,0 +1,176 @@
+{
+  "group": "Testing",
+  "doc": "docs/testing.md",
+  "order": 30,
+  "features": [
+    {
+      "id": "test-tags",
+      "kind": "base",
+      "title": "Test tags registry",
+      "summary": "`TestTags` is the one source of `Modifier.testTag` strings, an object per screen, shared by production screens, UI tests and end-to-end flows.",
+      "why_base": "the screens, the screen states and the dev menu are tagged with it."
+    },
+    {
+      "id": "test-kit",
+      "kind": "base",
+      "title": "Shared test kit",
+      "summary": "`:core:test-utils` is a domain-free library of test helpers, opted in to the coroutines test API, that every module's tests use and that never ships in the app.",
+      "why_base": "every module's test source set depends on it through the convention plugins."
+    },
+    {
+      "id": "main-dispatcher-guard",
+      "kind": "base",
+      "title": "Main dispatcher guard",
+      "summary": "`MainDispatcherGuard` owns `Dispatchers.Main` in a test and fails the test that leaves a coroutine running on it, naming the coroutine and where it was launched.",
+      "why_base": "the app and feature tests use it and `:build-checks` forbids `setMain` anywhere else."
+    },
+    {
+      "id": "main-dispatcher-rule",
+      "kind": "base",
+      "title": "Robolectric main-thread rule",
+      "summary": "`MainDispatcherRule` is the same guard as a JUnit 4 rule for Robolectric tests, with a 120 second limit that turns a hung test into a failing one.",
+      "why_base": "`:build-checks` requires every Robolectric test class to declare it."
+    },
+    {
+      "id": "coroutine-leak-tracker",
+      "kind": "base",
+      "title": "Coroutine leak tracker",
+      "summary": "`CoroutineLeakTracker` records where each coroutine was launched and reports the ones a test left running.",
+      "why_base": "the main dispatcher guard and the tracked dispatchers are built on it."
+    },
+    {
+      "id": "test-dispatchers",
+      "kind": "base",
+      "title": "Test dispatchers",
+      "summary": "`TestAppDispatchers` and its siblings give production code eager, queued or leak-tracked dispatchers on the test's scheduler.",
+      "why_base": "the network, outbox, session and app tests pass them to the code under test."
+    },
+    {
+      "id": "fake-http",
+      "kind": "base",
+      "title": "Fake HTTP client",
+      "summary": "`mockClient { }`, `fixedClient` and `recordRequest` build a Ktor client from one handler, with the app's JSON settings.",
+      "why_base": "the network and sample tests use it."
+    },
+    {
+      "id": "test-tags-resource-ids",
+      "kind": "base",
+      "title": "Test tags as resource ids",
+      "summary": "`Modifier.testTagsAsResourceId()` exposes every test tag as an Android resource id for UI Automator, Appium, Maestro and `scripts/ui.sh`.",
+      "why_base": "It can be separated, but its marking was not finished and verified; until then it stays in every project."
+    },
+    {
+      "id": "test-gates",
+      "kind": "optional",
+      "title": "Test gates",
+      "summary": "`SuspendGate`, `CancellationProbe` and `runTestWithGates` park a coroutine on purpose and open every gate when the test ends, so a broken test fails instead of hanging.",
+      "paths": [
+        "core/test-utils/src/commonMain/kotlin/com/example/template/core/testutils/coroutines/Gates.kt",
+        "core/test-utils/src/commonMain/kotlin/com/example/template/core/testutils/coroutines/TestGates.kt",
+        "core/test-utils/src/commonTest/kotlin/com/example/template/core/testutils/GatesTest.kt",
+        "core/test-utils/src/commonTest/kotlin/com/example/template/core/testutils/CancellationProbeConcurrencyTest.kt",
+        "core/test-utils/src/androidUnitTest/kotlin/com/example/template/core/testutils/RunTestWithGatesTest.kt"
+      ]
+    },
+    {
+      "id": "real-time-waits",
+      "kind": "optional",
+      "title": "Real-time waits and thread joins",
+      "summary": "`withRealTimeout`, `awaitRealCondition` and the thread, latch and future joins wait on the real clock with a bound and fail naming what they waited for.",
+      "paths": [
+        "core/test-utils/src/commonMain/kotlin/com/example/template/core/testutils/coroutines/RealTime.kt",
+        "core/test-utils/src/androidMain/kotlin/com/example/template/core/testutils/coroutines/ThreadJoins.kt",
+        "core/test-utils/src/androidMain/kotlin/com/example/template/core/testutils/coroutines/AwaitBlocking.kt",
+        "core/test-utils/src/androidMain/kotlin/com/example/template/core/testutils/coroutines/ScopeTeardown.kt",
+        "core/test-utils/src/androidMain/kotlin/com/example/template/core/testutils/coroutines/WarmUpOnce.kt",
+        "core/test-utils/src/commonTest/kotlin/com/example/template/core/testutils/RealTimeTest.kt",
+        "core/test-utils/src/androidUnitTest/kotlin/com/example/template/core/testutils/AwaitBlockingTest.kt",
+        "core/test-utils/src/androidUnitTest/kotlin/com/example/template/core/testutils/ThreadJoinsTest.kt",
+        "core/test-utils/src/androidUnitTest/kotlin/com/example/template/core/testutils/ScopeTeardownTest.kt"
+      ]
+    },
+    {
+      "id": "owned-scope",
+      "kind": "optional",
+      "title": "Test-owned scope",
+      "summary": "`TestScope.ownedScope(dispatcher)` runs its work under `advanceUntilIdle()` and is cancelled when `runTest` ends, unlike `backgroundScope`.",
+      "paths": [
+        "core/test-utils/src/commonMain/kotlin/com/example/template/core/testutils/coroutines/OwnedScope.kt",
+        "core/test-utils/src/commonTest/kotlin/com/example/template/core/testutils/OwnedScopeTest.kt"
+      ]
+    },
+    {
+      "id": "test-clocks",
+      "kind": "optional",
+      "title": "Test clocks",
+      "summary": "`FixedClock`, `MovableClock` and `VirtualClock` give time-dependent code a clock the test controls.",
+      "paths": [
+        "core/test-utils/src/commonMain/kotlin/com/example/template/core/testutils/time/",
+        "core/test-utils/src/commonTest/kotlin/com/example/template/core/testutils/TestClocksTest.kt"
+      ]
+    },
+    {
+      "id": "flow-recording",
+      "kind": "optional",
+      "title": "Flow recording",
+      "summary": "`TestScope.recordIn(flow)` collects emissions into snapshots without hanging on a flow that never completes.",
+      "paths": [
+        "core/test-utils/src/commonMain/kotlin/com/example/template/core/testutils/flow/",
+        "core/test-utils/src/commonTest/kotlin/com/example/template/core/testutils/FlowRecordingTest.kt"
+      ]
+    },
+    {
+      "id": "fake-http-engines",
+      "kind": "optional",
+      "title": "Fake HTTP engines",
+      "summary": "`testHttpClient` and the fake, responding, inert and unreachable engines, with a request log, keep Ktor's mock engine off real threads.",
+      "paths": [
+        "core/test-utils/src/commonMain/kotlin/com/example/template/core/testutils/network/",
+        "core/test-utils/src/commonTest/kotlin/com/example/template/core/testutils/TestHttpClientTest.kt"
+      ]
+    },
+    {
+      "id": "state-keeper-reload",
+      "kind": "optional",
+      "title": "State keeper reload",
+      "summary": "`StateKeeperDispatcher.reload()` round-trips Decompose state through its serializers, the path a restored process takes.",
+      "paths": [
+        "core/test-utils/src/commonMain/kotlin/com/example/template/core/testutils/statekeeper/",
+        "core/test-utils/src/commonTest/kotlin/com/example/template/core/testutils/StateKeeperReloadTest.kt"
+      ]
+    },
+    {
+      "id": "assertion-kit",
+      "kind": "optional",
+      "title": "Assertion kit",
+      "summary": "collection, predicate, ordering, tolerance and text assertions whose failure messages print the elements.",
+      "paths": [
+        "core/test-utils/src/commonMain/kotlin/com/example/template/core/testutils/assertions/",
+        "core/test-utils/src/commonTest/kotlin/com/example/template/core/testutils/CollectionAssertionsTest.kt",
+        "core/test-utils/src/commonTest/kotlin/com/example/template/core/testutils/PredicateAndOrderAssertionsTest.kt"
+      ]
+    },
+    {
+      "id": "source-guard-helpers",
+      "kind": "optional",
+      "title": "Source-reading helpers",
+      "summary": "`repoRoot()`, `readRepoFile`, `kotlinFilesUnder`, `withoutKotlinComments`, `memberBody` and `braceBody` are the pieces an architecture test that reads the real source is built from.",
+      "paths": [
+        "core/test-utils/src/commonMain/kotlin/com/example/template/core/testutils/source/",
+        "core/test-utils/src/androidMain/kotlin/com/example/template/core/testutils/source/",
+        "core/test-utils/src/commonTest/kotlin/com/example/template/core/testutils/SourceTextTest.kt",
+        "core/test-utils/src/androidUnitTest/kotlin/com/example/template/core/testutils/KotlinCommentsTest.kt",
+        "core/test-utils/src/androidUnitTest/kotlin/com/example/template/core/testutils/RepoRootTest.kt"
+      ]
+    },
+    {
+      "id": "screenshots",
+      "kind": "optional",
+      "title": "Screenshots without a device",
+      "summary": "`./gradlew screenshot -Psource=…` renders a composable, a snippet file, a module's previews or all previews into PNG files, in every theme, language and size.",
+      "paths": [
+        "tools/screenshot/"
+      ]
+    }
+  ]
+}

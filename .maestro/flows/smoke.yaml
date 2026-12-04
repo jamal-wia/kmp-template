@@ -1,0 +1,26 @@
+# The smoke path through the template: the list loads, an item opens. Run the debug build
+# with the mock backend on (dev menu) so the flow needs no server.
+# It opens the settings too. # feature:settings-feature:line
+# The app id is not written here: scripts/maestro.sh passes APP_ID from gradle/libs.versions.toml.
+appId: ${APP_ID}
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "sample_list_list"
+    timeout: 15000
+- tapOn:
+    id: "sample_list_item_item-1"
+- assertVisible:
+    id: "sample_detail_title"
+- tapOn:
+    id: "common_back_button"
+# feature:settings-feature:begin
+- tapOn:
+    id: "sample_list_settings_button"
+- assertVisible:
+    id: "settings_root"
+- tapOn:
+    id: "settings_theme_dark"
+- back
+# feature:settings-feature:end

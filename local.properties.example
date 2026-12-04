@@ -1,0 +1,12 @@
+# Copy to local.properties (gitignored) and fill in. Never commit the real file.
+
+# Android SDK — Android Studio writes this line itself on first sync.
+sdk.dir=/Users/<you>/Library/Android/sdk
+
+# Release signing for the `release`, `beta` and `releaseDebuggable` build types. Without these the
+# build still compiles and runs R8; only the signing step of assembleRelease/bundleRelease fails.
+# The keystore path is relative to the repository root.
+signing.storeFile=release.jks
+signing.storePassword=
+signing.keyAlias=
+signing.keyPassword=

@@ -1,0 +1,68 @@
+*.iml
+*.jks
+*.keystore
+# feature:debug-keystore:begin
+!debug.keystore
+# feature:debug-keystore:end
+*.apk
+*.aab
+# feature:archive-ios:begin
+*.xcarchive
+# feature:archive-ios:end
+.kotlin
+.gradle
+**/build/
+!src/**/build/
+xcuserdata
+local.properties
+.idea
+.DS_Store
+captures
+.externalNativeBuild
+.cxx
+*.xcodeproj/*
+!*.xcodeproj/project.pbxproj
+!*.xcodeproj/xcshareddata/
+!*.xcodeproj/project.xcworkspace/
+!*.xcworkspace/contents.xcworkspacedata
+**/xcshareddata/WorkspaceSettings.xcsettings
+node_modules/
+
+# Firebase configs are per project and per environment. Commit them in the project created from the
+# template if the team wants them in git; the template itself ships without any.
+app/google-services.json
+iosApp/Firebase/*/GoogleService-Info.plist
+
+# feature:dev-team-override:begin
+# Per-developer override of TEAM_ID for local Debug builds — see README "Running on your own iPhone".
+iosApp/Configuration/DevTeam.xcconfig
+
+# feature:dev-team-override:end
+
+# Generated from gradle/libs.versions.toml by :app:generateIosIdentityXcconfig before every Xcode build.
+iosApp/Configuration/Identity.xcconfig
+
+# feature:build-android:begin
+# Output folder of scripts/build-android.sh.
+/android-builds/
+
+# feature:build-android:end
+# feature:archive-ios:begin
+# Output folder of scripts/archive-ios.sh.
+/ios-archives/
+
+# feature:archive-ios:end
+# feature:build-all:begin
+# Output folders of scripts/build-all.sh.
+/builds-*/
+
+# feature:build-all:end
+# Where Android Studio's "Generate Signed App Bundle or APK" puts a signed build, next to its mapping.txt
+# and native symbols: a folder named after the build type. Keep those files, but not in git.
+/app/release/
+/app/beta/
+
+# feature:maestro:begin
+# Maestro run artefacts.
+/.maestro/output/
+# feature:maestro:end

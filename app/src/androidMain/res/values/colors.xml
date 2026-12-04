@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Keep in sync with AppColors.background of the light / dark palettes (core/designsystem). -->
+    <color name="window_background">#FFF8F9FC</color>
+    <color name="brand">#FF3355D1</color>
+    <color name="ic_launcher_background">#FF3355D1</color>
+</resources>

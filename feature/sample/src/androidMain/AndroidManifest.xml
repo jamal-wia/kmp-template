@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- createComposeRule() launches a ComponentActivity; Robolectric starts only declared activities. -->
+        <activity android:name="androidx.activity.ComponentActivity" />
+    </application>
+</manifest>

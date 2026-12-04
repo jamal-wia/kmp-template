@@ -1,0 +1,156 @@
+{
+  "group": "Build and machine",
+  "doc": "docs/build-and-machine.md",
+  "order": 10,
+  "features": [
+    {
+      "id": "gradle-wrapper",
+      "kind": "base",
+      "title": "Pinned Gradle wrapper",
+      "summary": "every machine builds with the same Gradle version, downloaded from the official address and checked before it runs.",
+      "why_base": "the wrapper scripts are how every build starts."
+    },
+    {
+      "id": "version-catalog",
+      "kind": "base",
+      "title": "One version catalog",
+      "summary": "every library, plugin and version is written once in `gradle/libs.versions.toml`, and all KMPToolkit artifacts share one version, so an upgrade is a one-line change.",
+      "why_base": "every build file reads its dependencies from the catalog."
+    },
+    {
+      "id": "app-identity",
+      "kind": "base",
+      "title": "App identity in one place",
+      "summary": "the app id, product name, version code and version name are written once in the catalog, and the Gradle project name, the Android build, the scripts and the iOS build all read them.",
+      "why_base": "the project name and the application id are derived from these keys by the build itself."
+    },
+    {
+      "id": "convention-plugins",
+      "kind": "base",
+      "title": "Convention plugins",
+      "summary": "targets, SDK levels, the JVM level, the Compose compiler, Room and Robolectric are set up once in the `build-logic` composite build, so a module's `plugins` block says what the module is and modules refer to each other as `projects.core.util`.",
+      "why_base": "every module build file applies them, and the root build declares the plugins they use."
+    },
+    {
+      "id": "gradle-heap",
+      "kind": "base",
+      "title": "Sized Gradle and Kotlin heaps",
+      "summary": "the Gradle daemon gets 8 GB and the Kotlin daemon 3 GB, enough for the Kotlin/Native release compile that makes the iOS archive.",
+      "why_base": "on Gradle's default heap this module graph runs out of memory."
+    },
+    {
+      "id": "jdk-pin",
+      "kind": "base",
+      "title": "Pinned build JDK",
+      "summary": "the Gradle daemon always runs on the same JetBrains JDK 21, downloaded on a fresh machine, so a terminal build and an IDE build share one daemon.",
+      "why_base": "Robolectric tests for the current Android SDK need Java 21, and the pin is what supplies it on a machine whose default JDK is older."
+    },
+    {
+      "id": "android-build-flags",
+      "kind": "base",
+      "title": "Android Gradle flags",
+      "summary": "the deliberate AGP properties, among them the two flags that let `com.android.library` sit next to `kotlin.multiplatform` under AGP 9, are set in `gradle.properties` and repeated for the convention plugins' build.",
+      "why_base": "without the AGP 9 flags the library modules do not configure."
+    },
+    {
+      "id": "gitignore",
+      "kind": "base",
+      "title": "Git ignore rules",
+      "summary": "build output, IDE state, keystores, local properties and per-developer files stay out of git while the files that have to be shared stay tracked.",
+      "why_base": "a project needs an ignore file, and the features add their own lines to it."
+    },
+    {
+      "id": "toolchain-resolver",
+      "kind": "base",
+      "title": "JDK download resolver",
+      "summary": "Gradle can fetch a missing JDK for a toolchain or for the daemon pin from the foojay catalog instead of failing on a fresh machine.",
+      "why_base": "It can be separated, but its marking was not finished and verified; until then it stays in every project."
+    },
+    {
+      "id": "worktree-support",
+      "kind": "base",
+      "title": "Git worktree builds",
+      "summary": "a git worktree builds without a hand-made `local.properties`: the main checkout's file and Android SDK are used underneath its own, and the release keystore is looked up in both.",
+      "why_base": "It can be separated, but its marking was not finished and verified; until then it stays in every project."
+    },
+    {
+      "id": "sdk-dir-check",
+      "kind": "base",
+      "title": "Stray-space check on the SDK path",
+      "summary": "an `sdk.dir` that ends in a space, as Windows `echo` writes it, is refused with a message that names the cause instead of failing later on a missing NDK.",
+      "why_base": "It can be separated, but its marking was not finished and verified; until then it stays in every project."
+    },
+    {
+      "id": "build-cache-parallel",
+      "kind": "optional",
+      "title": "Build cache and parallel builds",
+      "summary": "the Gradle build cache, parallel project execution and parallel IDE sync are switched on to shorten builds."
+    },
+    {
+      "id": "configuration-cache-off",
+      "kind": "optional",
+      "title": "Configuration cache pinned off",
+      "summary": "the Gradle configuration cache is switched off on purpose, because a cached configuration once served stale source-set wiring."
+    },
+    {
+      "id": "gradle-queue",
+      "kind": "optional",
+      "title": "One Gradle build at a time",
+      "summary": "`gradlew` and `gradlew.bat` queue behind a build of the same project that is already running on the machine, instead of two builds fighting for memory and cores.",
+      "paths": [
+        "gradle/GradleQueue.java"
+      ]
+    },
+    {
+      "id": "windows-host",
+      "kind": "optional",
+      "title": "Builds on Windows and Linux",
+      "summary": "on a host that is not macOS the iOS and Apple tasks are disabled so `allTests` and `check` run their Android and JVM parts, and Kotlin module names carry no `:`, so Compose reports can be written on Windows."
+    },
+    {
+      "id": "git-attributes",
+      "kind": "optional",
+      "title": "Line endings and binary files",
+      "summary": "`gradlew` and shell scripts stay LF, `.bat` files stay CRLF, and jars, images and keystores are never treated as text, whatever the developer's git settings.",
+      "paths": [
+        ".gitattributes"
+      ]
+    },
+    {
+      "id": "hang-guard",
+      "kind": "optional",
+      "title": "Test hang watchdog",
+      "summary": "a test that never ends is killed, named and fails the build with a thread dump; slow tests are reported.",
+      "paths": [
+        "gradle/test-hang-guard.gradle.kts",
+        "build-checks/src/test/kotlin/com/example/template/buildchecks/TestHangGuardTest.kt"
+      ]
+    },
+    {
+      "id": "compose-stability",
+      "kind": "optional",
+      "title": "Compose stability file",
+      "summary": "`compose-stability.conf` lists immutable library types (dates, durations) that the Compose compiler must treat as stable, so composables that take them can skip recomposition.",
+      "paths": [
+        "compose-stability.conf"
+      ],
+      "toggles": [
+        {
+          "file": "build-logic/src/main/kotlin/convention/ComposeConventionPlugin.kt",
+          "find": " * The configuration is the reason this is a plugin and not two `alias(...)` lines: the stability file\n * changes the compiled output (types listed there count as stable, so composables taking them can\n * skip), and it must reach every module that compiles composables, not just the app.",
+          "replace": " * The configuration is the reason this is a plugin and not two `alias(...)` lines: it must reach every\n * module that compiles composables, not just the app."
+        },
+        {
+          "file": "build-logic/README.md",
+          "find": ", compiler reports, `compose-stability.conf` |",
+          "replace": ", compiler reports |"
+        },
+        {
+          "file": "README.md",
+          "find": "Types the compiler cannot infer as stable but that are\nimmutable go to `compose-stability.conf`; UI models are `@Immutable` and use `ImmutableList`.",
+          "replace": "UI models are `@Immutable` and use `ImmutableList`."
+        }
+      ]
+    }
+  ]
+}
