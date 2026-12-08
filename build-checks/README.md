@@ -125,7 +125,9 @@ the JUnit jars of this module's own class path, so no network) and checks that: 
 in about the limit, is named (`HUNG TEST: Class.method`) and leaves a thread dump that shows it; a thread that swallows
 interrupts is ended too (the worker process is killed); a hang in a frame that does not name the test class (a rule's
 teardown) is still ended; a hang in one project does not kill the workers of another project of the same build; tests
-inside the limit pass, and a slow one is only reported (`SLOW TEST`). The limits are set through the script's own
+inside the limit pass, and a slow one is only reported (`SLOW TEST`); a worker whose heap is really filled is ended as
+`TEST WORKER OUT OF MEMORY` at once, with the class named and a histogram saved, one that ends close to its limit passes
+with a `TEST MEMORY` warning, and one that freed its memory passes without. The limits are set through the script's own
 properties (`-PtestHangLimitSeconds`, `-PtestHangCheckSeconds`, `-PtestSlowLimitSeconds`), so the whole class takes
 about a minute.
 

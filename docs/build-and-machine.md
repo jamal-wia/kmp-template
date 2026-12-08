@@ -374,6 +374,17 @@ How it works:
   it under `<project>/build/test-hang/`, prints `HUNG TEST: <class>.<name> has been running for ...` with the dump
   location, and kills that worker process. Gradle then fails the task, so the build ends in about the limit and names
   the test. A process kill is used because a thread that swallows interrupts cannot be reached any other way.
+- A worker that has run out of memory is not a hang, although it looks like one: a full heap does not fail a test, the
+  worker spends its time collecting garbage, every test in it slows down, and the one that happens to be running
+  crosses the hang limit although it left nothing behind. Every worker logs its collections to
+  `<project>/build/test-memory/<task>/gc-<pid>.log`. A worker that over `-PtestMemoryWindowSeconds` (default 30) spent
+  at least half of the time collecting and got back under 5% of its heap per collection is ended as
+  `TEST WORKER OUT OF MEMORY`: `histogram-pid<pid>.txt` there shows what fills it, and the message lists the test
+  classes after which the memory stayed in use (a class listed ran when the memory was taken; the first class to boot
+  a Robolectric sandbox is charged with the sandbox). A worker that ends above `-PtestMemoryWarnPercent` (default 75)
+  of its heap is a `TEST MEMORY` warning, and `summary.txt` lists every worker of the last run. The cure is to free
+  what the named classes keep or to give a worker fewer classes (`forkEvery` in `app/build.gradle.kts`,
+  `-PtestForkEvery`), not a bigger heap, which only moves the failure to the next machine.
 - The worker is found by its `-Dorg.gradle.internal.worker.tmpdir=` argument, which is the task's own directory, so
   workers of other projects in the same daemon are not touched. If no worker's dump mentions the test class, the second
   check kills every worker of that task. On Windows the command line is read through one PowerShell call, because the

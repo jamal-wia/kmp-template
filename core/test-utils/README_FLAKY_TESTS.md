@@ -212,6 +212,7 @@ the load runs — all in the commit body (F-P3, F-P5-P7).
 | No direct `Dispatchers.setMain` / `resetMain` in test sources (F-O3) | a guard that scans test sources |
 | No `Thread.sleep`, no real `Dispatchers.Default` / `IO`, no `CoroutineScope(` in a file that never cancels anything (F-W1, F-W2, F-O1), unless the use carries a reason in place | a guard that scans test sources (F-G1, F-G2) |
 | A test that never ends cannot stop the build (a worker watchdog) (F-H) | a build-level hang guard |
+| A worker that ran out of memory is ended and named as that, not as a hung test; workers are replaced after a fixed number of classes, so "passes alone, hangs in the suite" does not depend on the machine | the same guard (collection logs), `forkEvery` in the app's test task |
 | `Clock.System` / `System.currentTimeMillis` in tests (F-W3) | a guard |
 | Bare `.await()` / `.get()` / `.join()` on real threads (F-H2) | a guard |
 | `@Ignore` / `@Disabled` kept at zero (F-P4) | a guard |

@@ -17,7 +17,11 @@ import org.junit.rules.TemporaryFolder
  *   dump of the worker is on disk and shows the hung test: the build does not wait for the test;
  * - a test that blocks in a way `Thread.interrupt` cannot reach (a thread that swallows interrupts) is ended too,
  *   because the guard kills the worker process;
- * - tests that finish inside the limit pass, and a slow one is reported as SLOW without failing the build.
+ * - tests that finish inside the limit pass, and a slow one is reported as SLOW without failing the build;
+ * - a worker whose heap is full is ended as OUT OF MEMORY long before the hang limit, the class that filled it is
+ *   named and a class histogram is on disk: the test that is merely slowed by it is not called hung;
+ * - a worker that ends close to its limit passes with a TEST MEMORY warning that names the class, and one that ends
+ *   far from it passes without; both leave summary.txt.
  *
  * The fixture uses the JUnit jars of this test's own class path, so it needs no network.
  */
@@ -45,7 +49,10 @@ class TestHangGuardTest {
             """
             plugins { id 'java-library' }
             dependencies { testImplementation files($testJars) }
-            test { useJUnit() }
+            test {
+                useJUnit()
+                if (project.hasProperty('heap')) maxHeapSize = project.property('heap')
+            }
             apply from: 'gradle/test-hang-guard.gradle.kts'
             """.trimIndent() + "\n",
         )
@@ -126,6 +133,88 @@ class TestHangGuardTest {
         assertEquals(TaskOutcome.SUCCESS, result.task(":test")?.outcome)
         assertTrue("SLOW TEST: FineTest.slowButFine" in result.output, result.output)
         assertTrue("HUNG TEST" !in result.output, result.output)
+    }
+
+    /** `keep(megabytes)` holds that much in a static list for the rest of the worker's life; `churn` makes garbage. */
+    private val memoryHelpers: String = """
+        static final java.util.List<byte[]> KEPT = new java.util.ArrayList<>();
+        static volatile byte[] sink;
+        static void keep(int megabytes) { for (int i = 0; i < megabytes * 4; i++) KEPT.add(new byte[256 * 1024]); }
+        static void churn(int megabytes) { for (int i = 0; i < megabytes * 16; i++) sink = new byte[64 * 1024]; }
+    """.trimIndent()
+
+    @Test
+    fun `a worker with a full heap is ended as out of memory and the class that filled it is named`() {
+        val root: File = fixture(
+            mapOf(
+                "FullHeapTest" to memoryHelpers + "\n" + """
+                    @Test public void fillsTheHeapAndGoesOn() {
+                        // Everything the heap can hold, less a few megabytes to go on running in.
+                        try { while (true) KEPT.add(new byte[256 * 1024]); } catch (OutOfMemoryError full) { }
+                        for (int i = 0; i < 12; i++) KEPT.remove(KEPT.size() - 1);
+                        long end = System.nanoTime() + 120_000_000_000L;
+                        while (System.nanoTime() < end) {
+                            try { sink = new byte[32 * 1024]; } catch (OutOfMemoryError stillFull) { }
+                        }
+                    }
+                """.trimIndent(),
+            ),
+        )
+
+        val (result, seconds) = run(
+            root, "-Pheap=64m", "-PtestMemoryWindowSeconds=5", "-PtestHangLimitSeconds=900", "-PexpectFailure=true",
+        )
+        val output: String = result.output
+
+        assertEquals(TaskOutcome.FAILED, result.task(":test")?.outcome)
+        assertTrue("TEST WORKER OUT OF MEMORY" in output, "the full worker must be named as such:\n$output")
+        assertTrue("HUNG TEST" !in output, "a slowed test is not a hung one:\n$output")
+        assertTrue(
+            Regex("""Memory stayed in use after:\s+\d+ MB {2}FullHeapTest""").containsMatchIn(output),
+            "the class that filled the heap must be named:\n$output",
+        )
+        assertTrue(seconds < 240, "the build must end when the heap is full, not at the hang limit: took ${seconds}s")
+        val histograms: List<File> = File(root, "build/test-memory/test").listFiles().orEmpty()
+            .filter { it.name.startsWith("histogram-pid") }
+        assertTrue(histograms.any { "[B" in it.readText() }, "a class histogram showing the byte arrays must be saved")
+    }
+
+    @Test
+    fun `a worker that ends close to its limit passes with a warning that names the class`() {
+        val root: File = fixture(
+            mapOf(
+                "KeepsTest" to memoryHelpers + "\n" + """
+                    @Test public void keepsMostOfTheHeap() { keep(72); churn(600); }
+                """.trimIndent(),
+            ),
+        )
+
+        // 72 of 128 MB with the warning at 50%: a heap this small refuses allocations long before it looks full.
+        val (result, _) = run(root, "-Pheap=128m", "-PtestMemoryWarnPercent=50", "-PtestHangLimitSeconds=120")
+        val output: String = result.output
+
+        assertEquals(TaskOutcome.SUCCESS, result.task(":test")?.outcome, output)
+        assertTrue("TEST MEMORY: worker pid" in output, "a worker that ended nearly full must be reported:\n$output")
+        assertTrue("TEST WORKER OUT OF MEMORY" !in output, output)
+        val summary: String = File(root, "build/test-memory/test/summary.txt").readText()
+        assertTrue("KeepsTest" in summary, "the summary names the class after which the memory stayed in use:\n$summary")
+    }
+
+    @Test
+    fun `a worker that frees what it used passes without a memory warning`() {
+        val root: File = fixture(
+            mapOf(
+                "FreesTest" to memoryHelpers + "\n" + """
+                    @Test public void usesAndFrees() { keep(60); KEPT.clear(); churn(600); }
+                """.trimIndent(),
+            ),
+        )
+
+        val (result, _) = run(root, "-Pheap=128m", "-PtestMemoryWarnPercent=50", "-PtestHangLimitSeconds=120")
+
+        assertEquals(TaskOutcome.SUCCESS, result.task(":test")?.outcome, result.output)
+        assertTrue("TEST MEMORY" !in result.output, "memory that was freed is not reported:\n${result.output}")
+        assertTrue(File(root, "build/test-memory/test/summary.txt").isFile, "the summary is written for every run")
     }
 
     /** A project `hangs` with the given test sources next to a healthy `works` whose tests outlast the kill. */

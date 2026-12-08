@@ -430,6 +430,11 @@ tasks.withType<Test>().configureEach {
     // One JVM per test class shard; `-PtestForks=N` overrides on a memory-constrained CI runner.
     maxParallelForks = (project.findProperty("testForks") as String?)?.toIntOrNull()
         ?: maxOf(1, Runtime.getRuntime().availableProcessors() - 1)
+    // A worker keeps part of what every test class left behind until it exits (Robolectric sandboxes, statics of the
+    // libraries), so how many classes one worker runs must not depend on how many forks the machine has: a suite that
+    // passes on many cores then runs out of memory on one. A worker is replaced by a fresh one after this many
+    // classes, on every machine. `-PtestForkEvery=0` gives one worker per fork again, to study what stays.
+    setForkEvery((project.findProperty("testForkEvery") as String?)?.toLongOrNull() ?: 200L)
     testLogging {
         events("failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL

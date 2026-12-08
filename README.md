@@ -654,11 +654,18 @@ and `gradlew.bat`; `GradleQueue.java` stays.
 - In a `commonTest` backtick name, no `,()[]{}<>`: Kotlin/Native rejects them, and only the iOS test
   compile shows it. `detektTestNames` checks it, and every module's `check` and `allTests` run it.
 <!-- feature:native-test-names:end -->
+- The app's test workers are replaced after 200 test classes (`forkEvery`, `-PtestForkEvery`), so how much a worker
+  accumulates does not depend on how many forks the machine runs: "passes alone, fails in the full run" is often a
+  worker filled by the classes before the one that fails.
 <!-- feature:hang-guard:begin -->
 - A test that never ends cannot hold a build: every JVM/Android `Test` task has a watchdog
   (`gradle/test-hang-guard.gradle.kts`). A test running past `-PtestHangLimitSeconds` (default 300) gets a thread
   dump under `<module>/build/test-hang/`, its worker is killed and the build fails naming the test; a test over
   `-PtestSlowLimitSeconds` (default 60) is reported as SLOW. `-PtestHangCheckSeconds` (default 5) is how often it looks.
+- A test worker that runs out of memory is named as that, not as a hung test: the same watchdog reads every worker's
+  garbage-collection log (`<module>/build/test-memory/<task>/`). A worker that spends half of 30 s collecting and gets
+  back under 5% of its heap per collection is ended as `TEST WORKER OUT OF MEMORY`, with a class histogram and the
+  test classes after which the memory stayed in use; one that ends above 75% of its heap is a `TEST MEMORY` warning.
 <!-- feature:hang-guard:end -->
 
 ## Code quality
