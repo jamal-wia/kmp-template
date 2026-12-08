@@ -360,7 +360,7 @@ Without it a checkout on another operating system can corrupt scripts or binary 
 
 <!-- feature:hang-guard:begin -->
 <a id="hang-guard"></a>
-## Test hang watchdog
+## Test hang and memory watchdog
 
 *Optional — `hang-guard`.*
 
@@ -383,8 +383,8 @@ How it works:
   classes after which the memory stayed in use (a class listed ran when the memory was taken; the first class to boot
   a Robolectric sandbox is charged with the sandbox). A worker that ends above `-PtestMemoryWarnPercent` (default 75)
   of its heap is a `TEST MEMORY` warning, and `summary.txt` lists every worker of the last run. The cure is to free
-  what the named classes keep or to give a worker fewer classes (`forkEvery` in `app/build.gradle.kts`,
-  `-PtestForkEvery`), not a bigger heap, which only moves the failure to the next machine.
+  what the named classes keep or to give a worker fewer classes (Gradle's `forkEvery` on the `Test` task), not a bigger
+  heap, which only moves the failure to the next machine.
 - The worker is found by its `-Dorg.gradle.internal.worker.tmpdir=` argument, which is the task's own directory, so
   workers of other projects in the same daemon are not touched. If no worker's dump mentions the test class, the second
   check kills every worker of that task. On Windows the command line is read through one PowerShell call, because the
@@ -398,18 +398,55 @@ Knobs (Gradle properties, for example `-PtestHangLimitSeconds=900`):
 | `testHangLimitSeconds` | 300 |
 | `testSlowLimitSeconds` | 60 |
 | `testHangCheckSeconds` | 5 |
+| `testMemoryWindowSeconds` | 30 |
+| `testMemoryWarnPercent` | 75 |
 
 The default limit comes from measured test times: the 99th percentile test takes one second, and the longest legitimate
 one took 48 seconds alone and 102 seconds in a full parallel run on a loaded machine. Raise the limit for a single run
 if a slow test needs it.
 
 `build-checks/src/test/kotlin/com/example/template/buildchecks/TestHangGuardTest.kt` checks the real script on a small
-fixture build: a never-ending test fails the build and its dump shows it, an interrupt-proof test is ended too, and
-passing and slow tests behave as described.
+fixture build: a never-ending test fails the build and its dump shows it, an interrupt-proof test is ended too,
+passing and slow tests behave as described, a worker whose heap is really filled is ended as out of memory with the
+class named, one that ends close to its limit only warns, and one that freed its memory does not.
 
-Without it a hung test blocks a build until someone notices.
+Without it a hung test blocks a build until someone notices, and a worker that ran out of memory shows up as a hang of
+whatever test was running in it.
 
 <!-- feature:hang-guard:end -->
+
+<!-- feature:test-worker-recycling:begin -->
+<a id="test-worker-recycling"></a>
+## Fresh test workers
+
+*Optional — `test-worker-recycling`.*
+
+A test worker (the JVM that runs test classes) keeps part of what every class left behind until it exits: Robolectric
+keeps a sandbox for each SDK level and set of shadows it was asked for, libraries keep statics, each test leaves a
+little. By default a worker lives for the whole run, and how many classes it gets is the number of classes divided by
+the number of forks, which depends on the machine's cores and on flags such as `--max-workers`. So the same suite
+passes where it is split over many workers and runs out of memory where it runs in one, and the test that fails is
+whichever was running when the heap filled up: it passes alone, and it is not the cause.
+
+`app/build.gradle.kts` sets `forkEvery` on the app's `Test` tasks: a worker is replaced by a fresh one after 200 test
+classes, on every machine. What one worker accumulates is then bounded by the same number everywhere, whatever the
+number of forks. The price is the start of a new JVM (and of Robolectric in it) every 200 classes.
+
+Knobs (Gradle properties):
+
+| Property | Default |
+|---|---|
+| `testForkEvery` | 200 (`0`: a worker is never replaced, to study what stays in it) |
+| `testForks` | the number of cores less one (how many workers run at once) |
+
+Choosing the number: it must leave the worker well under its heap (`maxHeapSize` in the same block) at the end of its
+classes. In a project with 2,200 test classes a worker reached about 190 MB after its first hundred classes and some
+18 MB per hundred more; 200 classes ended between 190 and 330 MB. Lower it when the suite grows into the limit, rather
+than raising the heap: a bigger heap moves the failure to the next machine.
+
+Without it a worker lives for the whole run, and whether a large suite fits in its heap depends on the machine.
+
+<!-- feature:test-worker-recycling:end -->
 
 <!-- feature:compose-stability:begin -->
 <a id="compose-stability"></a>

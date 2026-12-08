@@ -118,7 +118,7 @@ there is no allow-list.
 <!-- feature:guard-robolectric-leak:end -->
 
 <!-- feature:hang-guard:begin -->
-### The test hang watchdog - `TestHangGuardTest`
+### The test hang and memory watchdog - `TestHangGuardTest`
 
 Applies the real `gradle/test-hang-guard.gradle.kts` to throwaway fixture builds (Gradle TestKit, real JUnit tests,
 the JUnit jars of this module's own class path, so no network) and checks that: a test that never ends fails the build
@@ -128,8 +128,8 @@ teardown) is still ended; a hang in one project does not kill the workers of ano
 inside the limit pass, and a slow one is only reported (`SLOW TEST`); a worker whose heap is really filled is ended as
 `TEST WORKER OUT OF MEMORY` at once, with the class named and a histogram saved, one that ends close to its limit passes
 with a `TEST MEMORY` warning, and one that freed its memory passes without. The limits are set through the script's own
-properties (`-PtestHangLimitSeconds`, `-PtestHangCheckSeconds`, `-PtestSlowLimitSeconds`), so the whole class takes
-about a minute.
+properties (`-PtestHangLimitSeconds`, `-PtestHangCheckSeconds`, `-PtestSlowLimitSeconds`, `-PtestMemoryWindowSeconds`,
+`-PtestMemoryWarnPercent`), so the whole class takes about a minute.
 
 The script is an input of the Test task and its absolute path reaches the test as `template.hangGuardScript`; TestKit
 works in `build/testkit` (`template.testKitDir`), not in `~/.gradle`.

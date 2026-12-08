@@ -119,12 +119,18 @@
     {
       "id": "hang-guard",
       "kind": "optional",
-      "title": "Test hang watchdog",
-      "summary": "a test that never ends is killed, named and fails the build with a thread dump; slow tests are reported.",
+      "title": "Test hang and memory watchdog",
+      "summary": "a test that never ends is killed, named and fails the build with a thread dump; a test worker that ran out of memory is ended by that name, with what fills it and the test classes after which the memory stayed in use; slow tests are reported.",
       "paths": [
         "gradle/test-hang-guard.gradle.kts",
         "build-checks/src/test/kotlin/com/example/template/buildchecks/TestHangGuardTest.kt"
       ]
+    },
+    {
+      "id": "test-worker-recycling",
+      "kind": "optional",
+      "title": "Fresh test workers",
+      "summary": "the app's test workers are replaced by fresh ones after a fixed number of test classes, so what a worker accumulates, and with it whether the suite passes, does not depend on how many forks the machine runs."
     },
     {
       "id": "compose-stability",

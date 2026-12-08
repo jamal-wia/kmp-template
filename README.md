@@ -80,7 +80,8 @@ In detail: [docs/build-and-machine.md](docs/build-and-machine.md).
 - [**One Gradle build at a time**](docs/build-and-machine.md#gradle-queue) (`gradle-queue`) — `gradlew` and `gradlew.bat` queue behind a build of the same project that is already running on the machine, instead of two builds fighting for memory and cores.
 - [**Builds on Windows and Linux**](docs/build-and-machine.md#windows-host) (`windows-host`) — on a host that is not macOS the iOS and Apple tasks are disabled so `allTests` and `check` run their Android and JVM parts, and Kotlin module names carry no `:`, so Compose reports can be written on Windows.
 - [**Line endings and binary files**](docs/build-and-machine.md#git-attributes) (`git-attributes`) — `gradlew` and shell scripts stay LF, `.bat` files stay CRLF, and jars, images and keystores are never treated as text, whatever the developer's git settings.
-- [**Test hang watchdog**](docs/build-and-machine.md#hang-guard) (`hang-guard`) — a test that never ends is killed, named and fails the build with a thread dump; slow tests are reported.
+- [**Test hang and memory watchdog**](docs/build-and-machine.md#hang-guard) (`hang-guard`) — a test that never ends is killed, named and fails the build with a thread dump; a test worker that ran out of memory is ended by that name, with what fills it and the test classes after which the memory stayed in use; slow tests are reported.
+- [**Fresh test workers**](docs/build-and-machine.md#test-worker-recycling) (`test-worker-recycling`) — the app's test workers are replaced by fresh ones after a fixed number of test classes, so what a worker accumulates, and with it whether the suite passes, does not depend on how many forks the machine runs.
 - [**Compose stability file**](docs/build-and-machine.md#compose-stability) (`compose-stability`) — `compose-stability.conf` lists immutable library types (dates, durations) that the Compose compiler must treat as stable, so composables that take them can skip recomposition.
 
 ### Code quality
@@ -654,9 +655,11 @@ and `gradlew.bat`; `GradleQueue.java` stays.
 - In a `commonTest` backtick name, no `,()[]{}<>`: Kotlin/Native rejects them, and only the iOS test
   compile shows it. `detektTestNames` checks it, and every module's `check` and `allTests` run it.
 <!-- feature:native-test-names:end -->
+<!-- feature:test-worker-recycling:begin -->
 - The app's test workers are replaced after 200 test classes (`forkEvery`, `-PtestForkEvery`), so how much a worker
   accumulates does not depend on how many forks the machine runs: "passes alone, fails in the full run" is often a
   worker filled by the classes before the one that fails.
+<!-- feature:test-worker-recycling:end -->
 <!-- feature:hang-guard:begin -->
 - A test that never ends cannot hold a build: every JVM/Android `Test` task has a watchdog
   (`gradle/test-hang-guard.gradle.kts`). A test running past `-PtestHangLimitSeconds` (default 300) gets a thread
