@@ -42,7 +42,8 @@ project file.
 - `Config.xcconfig` holds what is shared: it includes `Identity.xcconfig` (an optional include, so a fresh checkout
   works before the first build), then sets `PRODUCT_NAME=$(APP_PRODUCT_NAME)`,
   `CURRENT_PROJECT_VERSION=$(APP_VERSION_CODE)`, `MARKETING_VERSION=$(APP_VERSION_NAME)` and an empty `TEAM_ID=`
-  for the organisation's Apple team.
+  for the organisation's Apple team. It also includes the generated `Toolchain.xcconfig`, which sets the
+  [Swift version](build-and-machine.md#toolchain-versions).
 - `Config.Debug.xcconfig`, `Config.Beta.xcconfig` and `Config.Release.xcconfig` each include `Config.xcconfig` and add
   the per-configuration part:
 

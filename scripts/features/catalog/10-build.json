@@ -21,8 +21,8 @@
       "id": "toolchain-versions",
       "kind": "base",
       "title": "Language versions in the catalog",
-      "summary": "the Kotlin version and the Java bytecode level are written next to each other in `gradle/libs.versions.toml`, and every module reads them there.",
-      "why_base": "every module build file and the convention plugins read these keys."
+      "summary": "the Kotlin version, the Java bytecode level and the Swift language mode are written next to each other in `gradle/libs.versions.toml`, and Android and iOS read them there.",
+      "why_base": "every module build file, the convention plugins and the Xcode build read these keys."
     },
     {
       "id": "app-identity",

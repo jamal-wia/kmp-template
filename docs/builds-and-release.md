@@ -53,7 +53,8 @@ otherwise land the commit in the template's repository). The template itself is 
 Ignored: `*.jks` and `*.keystore` (so the release key never gets committed), `local.properties`, `*.apk`, `*.aab`,
 `**/build/`, `.gradle`, `.kotlin`, `.idea`, `xcuserdata`, `app/google-services.json`,
 `iosApp/Firebase/*/GoogleService-Info.plist`, `iosApp/Configuration/Identity.xcconfig` (generated from
-`gradle/libs.versions.toml` before every Xcode build), and `/app/release/` and `/app/beta/` (where Android Studio
+`gradle/libs.versions.toml` before every Xcode build), `iosApp/Configuration/Toolchain.xcconfig` (the
+[Swift version](build-and-machine.md#toolchain-versions)), and `/app/release/` and `/app/beta/` (where Android Studio
 puts a signed build, with its `mapping.txt`).
 
 Tracked on purpose: `*.xcodeproj/project.pbxproj`, `xcshareddata/` (the shared schemes), the workspace contents

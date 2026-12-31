@@ -55,10 +55,26 @@ there and nowhere else.
 |---|---|---|
 | `kotlin` | the Kotlin version | the Kotlin Gradle plugins and the Kotlin libraries, through `version.ref` |
 | `java` | the Java bytecode level of every JVM and Android module | the build files of the modules and `convention.kmp.library` (`jvmTarget`, `sourceCompatibility`, `targetCompatibility`), and `build-logic` for itself |
+| `swift` | the Swift language mode of the iOS app | Xcode, from a generated `iosApp/Configuration/Toolchain.xcconfig` |
 
 `java` is not the JDK the build runs on: that is [the pinned build JDK](#jdk-pin). A new module that applies
 `convention.kmp.library` gets the level with no line of its own; a module that does not reads
 `libs.versions.java.get()`.
+
+### How the Swift version reaches Xcode
+
+Xcode cannot read the catalog, so Gradle copies the value into `iosApp/Configuration/Toolchain.xcconfig`
+(`SWIFT_VERSION=…`), which `Config.xcconfig` includes. The file is generated and gitignored; the Xcode project sets no
+`SWIFT_VERSION` of its own.
+
+- Every `iosApp` scheme runs `:app:generateIosToolchainXcconfig` as a pre-action, before Xcode reads its settings, so a
+  change in the catalog and a fresh checkout both work on the first build.
+- A Gradle sync in the IDE (`prepareKotlinIdeaImport`) and the unit tests, which read the xcconfig files, write it too.
+- `:app:verifyIosToolchainXcconfig` runs before `embedAndSignAppleFrameworkForXcode`. It fails the build when the copy
+  did not match (a build that bypassed the scheme, or a failed pre-action), after writing the right value, so the next
+  build passes. It also fails when the Xcode project sets `SWIFT_VERSION`, which would override the file.
+
+To write it by hand run `./gradlew :app:generateIosToolchainXcconfig`.
 
 <a id="app-identity"></a>
 ## App identity in one place
@@ -188,7 +204,7 @@ Without the flags the library modules do not configure.
 
 `.gitignore` keeps build output (`**/build/`, `.gradle`, `.kotlin`, `*.apk`, `*.aab`), IDE state (`.idea`, `*.iml`,
 `xcuserdata`, most of `*.xcodeproj`), keystores (`*.jks`, `*.keystore`), `local.properties`, Firebase config files and
-the generated `iosApp/Configuration/Identity.xcconfig` out of git. Files that must be shared stay tracked: the
+the generated `iosApp/Configuration/Identity.xcconfig` and `Toolchain.xcconfig` out of git. Files that must be shared stay tracked: the
 `project.pbxproj`, the shared Xcode workspace data, and `src/**/build/` directories.
 
 Features add their own lines inside marked blocks (for example the committed `debug.keystore`, `/android-builds/`,
