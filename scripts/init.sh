@@ -102,6 +102,7 @@ rsync -a \
   --exclude 'app/beta/' \
   --exclude 'xcuserdata/' \
   --exclude 'iosApp/Configuration/Identity.xcconfig' \
+  --exclude 'iosApp/Configuration/Toolchain.xcconfig' \
   --exclude 'iosApp/Configuration/DevTeam.xcconfig' \
   --exclude 'GoogleService-Info.plist' \
   --exclude 'google-services.json' \

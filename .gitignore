@@ -41,6 +41,8 @@ iosApp/Configuration/DevTeam.xcconfig
 
 # Generated from gradle/libs.versions.toml by :app:generateIosIdentityXcconfig before every Xcode build.
 iosApp/Configuration/Identity.xcconfig
+# The Swift version from the same catalog (:app:generateIosToolchainXcconfig).
+iosApp/Configuration/Toolchain.xcconfig
 
 # feature:build-android:begin
 # Output folder of scripts/build-android.sh.

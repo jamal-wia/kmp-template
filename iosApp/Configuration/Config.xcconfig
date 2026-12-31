@@ -8,6 +8,9 @@
 // before each build. Optional include: a fresh checkout has no file until its first build writes it.
 #include? "Identity.xcconfig"
 
+// Swift language mode, from gradle/libs.versions.toml (swift). Do not set SWIFT_VERSION in the Xcode project: a value
+// there overrides this one.
+#include "Toolchain.xcconfig"
 
 // The organisation's Apple team.
 // feature:dev-team-override:begin

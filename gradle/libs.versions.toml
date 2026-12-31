@@ -20,6 +20,9 @@ kotlin = "2.5.0"
 # Java bytecode level of every JVM and Android module, build-logic included. Not the JDK Gradle runs on:
 # that is pinned in gradle/gradle-daemon-jvm.properties.
 java = "17"
+# Swift language mode of the iOS app. Xcode cannot read this file: :app:generateIosToolchainXcconfig writes the value
+# into the gitignored iosApp/Configuration/Toolchain.xcconfig.
+swift = "6.0"
 ksp = "2.3.12"
 kotlinxSerialization = "1.11.0"
 kotlinxDatetime = "0.8.0"

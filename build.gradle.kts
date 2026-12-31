@@ -270,11 +270,11 @@ subprojects {
 // The name match is on a CamelCase word part: `Ios` or `Apple` begins a part (after a lowercase letter or a digit, or
 // at the start of the name, as in `iosSimulatorArm64Test`) and is not followed by a lowercase letter. So `forIosMain`
 // and `generateIosIdentityXcconfig` match, while `Biosphere` or `Appleseed` do not.
-// `generateIosIdentityXcconfig` has the name but not the need: it only writes a text file, which any host can do, so it
-// stays enabled and can still be run on a non-macOS host.
+// `generateIosIdentityXcconfig` and `generateIosToolchainXcconfig` have the name but not the need: they only write a
+// text file, which any host can do, so they stay enabled (the unit tests depend on the second one).
 if (!System.getProperty("os.name").startsWith("Mac")) {
     val appleTask = Regex("(?:ios(?![a-z]).*)|(?:.*[a-z0-9](?:Ios|Apple)(?![a-z]).*)")
-    val hostIndependent: Set<String> = setOf("generateIosIdentityXcconfig")
+    val hostIndependent: Set<String> = setOf("generateIosIdentityXcconfig", "generateIosToolchainXcconfig")
     allprojects {
         tasks.configureEach {
             if (appleTask.matches(name) && name !in hostIndependent) enabled = false

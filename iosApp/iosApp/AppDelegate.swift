@@ -34,7 +34,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         registerOutboxWake() // feature:outbox-background-wake:line
 
         UNUserNotificationCenter.current().delegate = self
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { _, _ in }
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { @Sendable _, _ in }
         application.registerForRemoteNotifications()
         return true
     }
@@ -54,15 +54,21 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     /// kmptoolkit-uploader's opportunistic wake. Must be registered before `didFinishLaunching` returns,
     /// and its identifier listed under `BGTaskSchedulerPermittedIdentifiers` in Info.plist.
     private func registerOutboxWake() {
-        let wake = OutboxIosWiring.shared.wakeScheduler
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: wake.taskIdentifier, using: nil) { task in
+        let identifier = OutboxIosWiring.shared.wakeScheduler.taskIdentifier
+        // This class is main-actor isolated, so an unmarked closure formed in it would be too, and Swift 6 traps
+        // when such a closure runs on another thread. The system and Kotlin call these three off the main thread.
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: nil) { @Sendable task in
             guard let processingTask = task as? BGProcessingTask else {
                 task.setTaskCompleted(success: false)
                 return
             }
-            processingTask.expirationHandler = { processingTask.setTaskCompleted(success: false) }
+            // BGTask is not Sendable; completing it is all the two closures below do with it.
+            nonisolated(unsafe) let handedOver = processingTask
+            processingTask.expirationHandler = { @Sendable in handedOver.setTaskCompleted(success: false) }
             // Kotlin's (Boolean) -> Unit arrives as KotlinBoolean.
-            wake.handleWake { drained in processingTask.setTaskCompleted(success: drained.boolValue) }
+            OutboxIosWiring.shared.wakeScheduler.handleWake { @Sendable drained in
+                handedOver.setTaskCompleted(success: drained.boolValue)
+            }
         }
     }
     // feature:outbox-background-wake:end
@@ -83,14 +89,16 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         // No token: requests go without one, and registration is retried on the next launch.
     }
 
-    func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
+    // Neither delegate protocol names an actor, so their methods stay off the main one and run on the thread they are
+    // called on.
+    nonisolated func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
         if let fcmToken {
             IosPushBridge.shared.setToken(value: fcmToken, isFcm: true)
         }
     }
 
     /// A push while the app is in the foreground: shown as a banner, and handed to Kotlin.
-    func userNotificationCenter(
+    nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
@@ -100,7 +108,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     }
 
     /// The user tapped a notification.
-    func userNotificationCenter(
+    nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
@@ -120,7 +128,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     }
 
     /// The payload's string values, keyed by name — what Kotlin's `PushMessage.data` carries.
-    private func forward(_ userInfo: [AnyHashable: Any], wasTapped: Bool) {
+    private nonisolated func forward(_ userInfo: [AnyHashable: Any], wasTapped: Bool) {
         var data: [String: String] = [:]
         for (key, value) in userInfo {
             if let key = key as? String, let value = value as? String {

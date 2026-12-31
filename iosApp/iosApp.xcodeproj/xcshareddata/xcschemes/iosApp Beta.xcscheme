@@ -9,8 +9,8 @@
          <ExecutionAction
             ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
             <ActionContent
-               title = "Generate Identity.xcconfig from gradle/libs.versions.toml"
-               scriptText = "cd &quot;$SRCROOT/..&quot;&#10;./gradlew :app:generateIosIdentityXcconfig -q&#10;">
+               title = "Generate Identity.xcconfig and Toolchain.xcconfig"
+               scriptText = "cd &quot;$SRCROOT/..&quot;&#10;./gradlew :app:generateIosIdentityXcconfig :app:generateIosToolchainXcconfig -q&#10;">
                <EnvironmentBuildable>
                   <BuildableReference
                      BuildableIdentifier = "primary"
