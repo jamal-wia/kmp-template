@@ -52,7 +52,7 @@ A detekt plugin module, `detekt-rules/`, where the project's conventions become 
 
 How it works:
 
-- `detekt-rules` is a plain JVM module (JVM 11, no Android or Kotlin Multiplatform plugins). Nothing in it ships in an
+- `detekt-rules` is a plain JVM module (the catalog's Java level, no Android or Kotlin Multiplatform plugins). Nothing in it ships in an
   app: detekt loads the jar into its own classloader when a detekt task runs.
 - Wiring: `include(":detekt-rules")` in `settings.gradle.kts`, `detektPlugins(project(":detekt-rules"))` in the root
   `build.gradle.kts`, and a `project:` section in `detekt.yml` (and `detekt-tests.yml`, when present) that switches each

@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.powerassert.gradle.PowerAssertGradleExtension // fea
 
 /**
  * `convention.kmp.library` — a Kotlin Multiplatform library for the app: Android + iOS (arm64 device,
- * arm64 simulator), JVM 11 bytecode, compile/min SDK from the catalog, and Power-Assert messages in
+ * arm64 simulator), Java bytecode level and compile/min SDK from the catalog, and Power-Assert messages in
  * tests.
  *
  * `namespace` deliberately stays in each module's own build file: it is not mechanically derivable
@@ -33,7 +33,7 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
             extensions.configure<KotlinMultiplatformExtension> {
                 androidTarget {
                     compilerOptions {
-                        jvmTarget.set(JvmTarget.JVM_11)
+                        jvmTarget.set(JvmTarget.fromTarget(libs.version("java")))
                     }
                 }
                 iosArm64()
@@ -52,8 +52,8 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
                     minSdk = libs.intVersion("android-minSdk")
                 }
                 compileOptions {
-                    sourceCompatibility = JavaVersion.VERSION_11
-                    targetCompatibility = JavaVersion.VERSION_11
+                    sourceCompatibility = JavaVersion.toVersion(libs.version("java"))
+                    targetCompatibility = JavaVersion.toVersion(libs.version("java"))
                 }
             }
 

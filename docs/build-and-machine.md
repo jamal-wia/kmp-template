@@ -43,6 +43,23 @@ generated accessors (`libs.versions.…`, `libs.…`, `libs.plugins.…`).
 - Gradle plugins are also listed as libraries (`android-gradlePlugin`, `kotlin-gradlePlugin`, ...) so `build-logic`
   can compile against them.
 
+<a id="toolchain-versions"></a>
+## Language versions in the catalog
+
+*Always included.*
+
+The language versions stand next to each other in the `[versions]` block of `gradle/libs.versions.toml`. Change them
+there and nowhere else.
+
+| Key | What it sets | Who reads it |
+|---|---|---|
+| `kotlin` | the Kotlin version | the Kotlin Gradle plugins and the Kotlin libraries, through `version.ref` |
+| `java` | the Java bytecode level of every JVM and Android module | the build files of the modules and `convention.kmp.library` (`jvmTarget`, `sourceCompatibility`, `targetCompatibility`), and `build-logic` for itself |
+
+`java` is not the JDK the build runs on: that is [the pinned build JDK](#jdk-pin). A new module that applies
+`convention.kmp.library` gets the level with no line of its own; a module that does not reads
+`libs.versions.java.get()`.
+
 <a id="app-identity"></a>
 ## App identity in one place
 
@@ -85,7 +102,7 @@ invalidates only the modules that apply it). A module's `plugins` block says wha
 
 | Plugin id | What it does |
 |---|---|
-| `convention.kmp.library` | Kotlin Multiplatform + `com.android.library`, targets `androidTarget`, `iosArm64`, `iosSimulatorArm64`, SDK levels from the catalog, JVM 11 bytecode, `kotlin-test` in `commonTest`; fails a module that has `src/test/` without `convention.robolectric` |
+| `convention.kmp.library` | Kotlin Multiplatform + `com.android.library`, targets `androidTarget`, `iosArm64`, `iosSimulatorArm64`, SDK levels and [Java level](#toolchain-versions) from the catalog, `kotlin-test` in `commonTest`; fails a module that has `src/test/` without `convention.robolectric` |
 | `convention.compose` | Compose Multiplatform and Compose compiler plugins, compiler reports in `build/compose_compiler`, source information |
 | `convention.feature` | `convention.kmp.library` + `convention.compose` + serialization + dependencies every screen uses |
 | `convention.room` | Room's KSP compiler on every KSP configuration of the module, including ones created later; fails the build if a configuration has none or the KSP plugin never arrives |

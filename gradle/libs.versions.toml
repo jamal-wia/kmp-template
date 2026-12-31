@@ -17,6 +17,9 @@ app-versionCode = "1"
 app-versionName = "1.0.0"
 
 kotlin = "2.5.0"
+# Java bytecode level of every JVM and Android module, build-logic included. Not the JDK Gradle runs on:
+# that is pinned in gradle/gradle-daemon-jvm.properties.
+java = "17"
 ksp = "2.3.12"
 kotlinxSerialization = "1.11.0"
 kotlinxDatetime = "0.8.0"

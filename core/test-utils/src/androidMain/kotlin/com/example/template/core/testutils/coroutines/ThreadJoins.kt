@@ -64,7 +64,7 @@ private class ThreadBookkeeping private constructor() {
         .getMethod("getLockOwnerId")
 
     /**
-     * `Thread.getId()` is deprecated from Java 19 in favour of `threadId()`, which does not exist on the Java 11
+     * `Thread.getId()` is deprecated from Java 19 in favour of `threadId()`, which does not exist on the Java 17
      * level this source set compiles for. Both are reached by reflection, `threadId` first, so no deprecated call
      * is compiled.
      */

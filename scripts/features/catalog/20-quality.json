@@ -294,8 +294,8 @@
         },
         {
           "file": "build-logic/README.md",
-          "find": "JVM 11, Power-Assert in tests, a check",
-          "replace": "JVM 11, a check"
+          "find": "from the catalog, Power-Assert in tests, a check",
+          "replace": "from the catalog, a check"
         }
       ]
     }

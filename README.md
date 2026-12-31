@@ -66,6 +66,7 @@ In detail: [docs/build-and-machine.md](docs/build-and-machine.md).
 
 - [**Pinned Gradle wrapper**](docs/build-and-machine.md#gradle-wrapper) — every machine builds with the same Gradle version, downloaded from the official address and checked before it runs.
 - [**One version catalog**](docs/build-and-machine.md#version-catalog) — every library, plugin and version is written once in `gradle/libs.versions.toml`, and all KMPToolkit artifacts share one version, so an upgrade is a one-line change.
+- [**Language versions in the catalog**](docs/build-and-machine.md#toolchain-versions) — the Kotlin version and the Java bytecode level are written next to each other in `gradle/libs.versions.toml`, and every module reads them there.
 - [**App identity in one place**](docs/build-and-machine.md#app-identity) — the app id, product name, version code and version name are written once in the catalog, and the Gradle project name, the Android build, the scripts and the iOS build all read them.
 - [**Convention plugins**](docs/build-and-machine.md#convention-plugins) — targets, SDK levels, the JVM level, the Compose compiler, Room and Robolectric are set up once in the `build-logic` composite build, so a module's `plugins` block says what the module is and modules refer to each other as `projects.core.util`.
 - [**Sized Gradle and Kotlin heaps**](docs/build-and-machine.md#gradle-heap) — the Gradle daemon gets 8 GB and the Kotlin daemon 3 GB, enough for the Kotlin/Native release compile that makes the iOS archive.
