@@ -177,7 +177,7 @@ tester's build from the store's; changing that is a decision for the owner.
 
 *Always included.*
 
-**What it is.** The `BackendEnvironment` enum (`app/src/commonMain/kotlin/com/example/template/devmenu/BackendEnvironment.kt`,
+**What it is.** The `BackendEnvironment` enum (`app/src/commonMain/kotlin/com/example/template/network/BackendEnvironment.kt`,
 package `com.example.template.network`) holds the backend URLs: `PRODUCTION` (`https://api.example.com`) and `STAGING`
 (`https://staging.api.example.com`). Replace them with your backend's.
 
@@ -187,7 +187,7 @@ for every other. `resolveAppConfig` puts that URL into `AppConfig.baseUrl`, whic
 place.
 
 **Gotchas.** The HTTP client rejects a base URL that is not absolute when it is built, and the bearer token goes only to
-the backend's own origin (`BackendHost`). The enum's file sits under `devmenu/`, but its package is `com.example.template.network`.
+the backend's own origin (`BackendHost`).
 
 <a id="release-shrinking"></a>
 ## Release shrinking and lint rules

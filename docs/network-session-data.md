@@ -31,7 +31,7 @@ How it works:
   never recurse into itself.
 
 How to use it: inject `HttpClient` from Koin in a feature's API class and call `wrap { client.get("path") }`. The
-default base URL comes from `BackendEnvironment` in `app/src/commonMain/kotlin/com/example/template/devmenu/`:
+default base URL comes from `BackendEnvironment` in `app/src/commonMain/kotlin/com/example/template/network/`:
 `https://api.example.com` for release, `https://staging.api.example.com` for debug builds. Change those two values to
 your backend.
 
