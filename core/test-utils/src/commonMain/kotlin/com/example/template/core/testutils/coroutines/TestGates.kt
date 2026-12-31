@@ -92,7 +92,9 @@ fun runTestWithGates(
     val gates = TestGates()
     // `onCancelling`: fires as the job starts to cancel, not when it has completed (it never would while the body is
     // parked). It runs on the thread that cancels, so it must not throw.
-    coroutineContext.job.invokeOnCompletion(onCancelling = true) { runCatching { gates.openAll() } }
+    coroutineContext.job.invokeOnCompletion(onCancelling = true) {
+        val _: Result<Unit> = runCatching { gates.openAll() }
+    }
     try {
         body(gates)
     } catch (e: Throwable) {

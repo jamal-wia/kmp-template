@@ -12,7 +12,7 @@ exactly the mechanisms you chose, and with a clean git history. It is a template
 published to an artifact repository, and the created project never refers back to this one.
 <!-- template:end -->
 
-**Stack:** Kotlin 2.4 · Compose Multiplatform 1.12 (Material 3) · Decompose + DecomposeNavigator ·
+**Stack:** Kotlin 2.5 · Compose Multiplatform 1.12 (Material 3) · Decompose + DecomposeNavigator ·
 Koin · Ktor · kotlinx.serialization · Room KMP · Coil 3 · KMPToolkit (storage, language, system bars,
 logging, uploader) · Firebase (optional) · detekt with project rules · Robolectric · Maestro.
 

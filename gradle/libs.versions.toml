@@ -16,7 +16,7 @@ app-productName = "KMPTemplate"
 app-versionCode = "1"
 app-versionName = "1.0.0"
 
-kotlin = "2.4.20"
+kotlin = "2.5.0"
 ksp = "2.3.12"
 kotlinxSerialization = "1.11.0"
 kotlinxDatetime = "0.8.0"

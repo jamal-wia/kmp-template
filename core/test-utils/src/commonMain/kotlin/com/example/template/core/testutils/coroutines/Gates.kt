@@ -2,7 +2,7 @@ package com.example.template.core.testutils.coroutines
 
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.fetchAndIncrement
+import kotlin.concurrent.atomics.plusAssign
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 
@@ -109,17 +109,17 @@ class CancellationProbe {
      */
     @Suppress("TooGenericExceptionCaught")
     suspend fun <T> track(block: suspend () -> T): T {
-        startedCount.fetchAndIncrement()
+        startedCount += 1
         val result: T = try {
             block()
         } catch (cancellation: CancellationException) {
-            cancelledCount.fetchAndIncrement()
+            cancelledCount += 1
             throw cancellation
         } catch (failure: Throwable) {
-            failedCount.fetchAndIncrement()
+            failedCount += 1
             throw failure
         }
-        completedCount.fetchAndIncrement()
+        completedCount += 1
         return result
     }
 }
